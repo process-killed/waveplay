@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacy Policy – WavePlay Audio Player</title>
+<meta name="description" content="WavePlay&#x27;s privacy policy: no accounts, no analytics, no uploads. All audio, playlists and settings stay in your browser, and you can delete them at any time.">
+<link rel="canonical" href="https://waveplay.app/privacy">
+<meta name="theme-color" content="#0b0d12">
+<meta name="color-scheme" content="dark light">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WavePlay">
+<meta property="og:title" content="Privacy Policy – WavePlay Audio Player">
+<meta property="og:description" content="WavePlay&#x27;s privacy policy: no accounts, no analytics, no uploads. All audio, playlists and settings stay in your browser, and you can delete them at any time.">
+<meta property="og:url" content="https://waveplay.app/privacy">
+<meta property="og:image" content="https://waveplay.app/assets/images/og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Privacy Policy – WavePlay Audio Player">
+<meta name="twitter:description" content="WavePlay&#x27;s privacy policy: no accounts, no analytics, no uploads. All audio, playlists and settings stay in your browser, and you can delete them at any time.">
+<meta name="twitter:image" content="https://waveplay.app/assets/images/og-cover.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/css/base.css?v=1.0.0">
+<link rel="stylesheet" href="../assets/css/pages.css?v=1.0.0">
+</head>
+<body>
+<header class="site-header">
+  <div class="page-wrap">
+    <a class="brand" href="../" aria-label="WavePlay home">
+      <img src="../assets/icons/icon-96.png" alt="WavePlay logo" width="34" height="34">
+      <span class="brand-text"><span class="brand-name">WavePlay</span><span class="brand-sub">Audio player</span></span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../">Home</a><a href="../mp3-player/">MP3 player</a><a href="../audio-url-player/" class="hide-sm">Audio URL player</a><a href="../embed-generator/">Embed generator</a><a href="../tools/">Audio tools</a><a href="../help/">Help</a>
+      <a class="btn btn-sm btn-primary" href="../" style="margin-left:8px">Open player</a>
+    </nav>
+  </div>
+</header>
+<div class="page-body">
+
+<div class="page-wrap narrow">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span>Privacy</nav>
+  <div class="page-hero"><h1>Privacy policy</h1>
+  <p class="lead">Last updated 17 December 2026. WavePlay is a browser-only application: there is no server to send your data to.</p></div>
+  <div class="prose">
+    <h2>The short version</h2>
+    <ul>
+      <li>No accounts, no sign-up, no login.</li>
+      <li>No analytics, no tracking pixels, no advertising identifiers.</li>
+      <li>Your audio files are never uploaded. There is no upload endpoint.</li>
+      <li>Playlists, settings and playback history live in your browser's own storage.</li>
+      <li>You can delete everything at any time from Settings → Library &amp; data.</li>
+    </ul>
+
+    <h2>What is stored on your device</h2>
+    <p><strong>IndexedDB:</strong> imported track metadata, optionally the audio file itself, playlists, playback history, resume positions and recently used links.</p>
+    <p><strong>localStorage:</strong> preferences such as theme, accent colour, equalizer curves, volume, performance mode and whether you have passed the welcome screen.</p>
+    <p><strong>Service worker cache:</strong> the application shell (HTML, CSS, JavaScript, icons, the bundled sample track) so the app opens offline. Audio from remote links is never added to the cache.</p>
+    <p>All of this is data on your own machine. It is not transmitted anywhere by WavePlay.</p>
+
+    <h2>Network requests you trigger</h2>
+    <p>When you paste an audio link, your browser requests that URL directly — the same request a normal audio tag would make. WavePlay may also make a small ranged request to read the file's headers for metadata. Those requests go to the host you named, not to us, and are subject to that host's own privacy policy.</p>
+    <p>Links to GitHub and Telegram open in a new tab when you click them. Nothing is sent until you click.</p>
+
+    <h2>Cookies</h2>
+    <p>WavePlay sets no cookies of its own. Embedded players (iframes) are same-origin pages of this site and set none either.</p>
+
+    <h2>Third parties</h2>
+    <p>No third-party analytics, fonts, CDNs or audio processors are loaded at runtime. The optional HLS module is served from this site's own files and is only fetched when you play an <code>.m3u8</code> stream.</p>
+
+    <h2>Children</h2>
+    <p>WavePlay is a general-purpose audio player and collects no personal data from anyone, including children.</p>
+
+    <h2>Your controls</h2>
+    <ul>
+      <li><strong>Clear history</strong> — Settings → Library &amp; data.</li>
+      <li><strong>Delete all local data</strong> — removes tracks, playlists, history, presets and settings.</li>
+      <li><strong>Clear application cache</strong> — removes the cached app shell.</li>
+      <li>Your browser's own "clear site data" control removes everything as well.</li>
+    </ul>
+
+    <h2>Limits we are honest about</h2>
+    <p>WavePlay cannot protect data that a third-party audio host collects when your browser requests their file, and it cannot hide your IP address from that host. Playing a remote link is exactly like opening it in a tab.</p>
+
+    <h2>Contact</h2>
+    <p>Questions about privacy: <a href="https://github.com/process-killed" rel="noopener" target="_blank">github.com/process-killed</a> or the <a href="https://t.me/Process_killed" rel="noopener" target="_blank">Telegram community</a>.</p>
+  </div>
+</div>
+
+</div>
+<footer class="site-footer">
+  <div class="page-wrap">
+    <div class="cols">
+      <div>
+        <div class="row" style="gap:10px;margin-bottom:8px">
+          <img src="../assets/icons/icon-96.png" alt="" width="28" height="28" style="border-radius:8px">
+          <strong style="color:var(--text)">WavePlay</strong>
+        </div>
+        <p class="small" style="color:var(--muted-2);margin:0 0 10px">Your music. Your browser. Your control.<br>Free online audio player — nothing leaves your device.</p>
+        <a href="https://github.com/process-killed" rel="noopener" target="_blank">GitHub</a>
+        <a href="https://t.me/Process_killed" rel="noopener" target="_blank">Telegram community</a>
+      </div>
+      <div><h4>Player</h4><a href="../audio-url-player/">Audio URL player</a><a href="../mp3-player/">MP3 player</a><a href="../online-audio-player/">Online audio player</a><a href="../">Open the app</a></div><div><h4>Tools</h4><a href="../tools/">Audio tools</a><a href="../embed-generator/">Embed generator</a><a href="../audio-embed-generator/">Audio embed player</a><a href="../install/">Install guide</a></div><div><h4>Project</h4><a href="../help/">Help centre</a><a href="../support/">Support</a><a href="../privacy/">Privacy policy</a><a href="../terms/">Terms of use</a></div>
+    </div>
+    <div class="fine">
+      <span>© 2026 WavePlay. Built by <a href="https://github.com/process-killed" rel="noopener" target="_blank" style="display:inline">process-killed</a>.</span>
+      <span>Version 1.0.0 · browser-only audio player</span>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="../src/pages/static.js?v=1.0.0"></script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+// WavePlay — player bar + full-screen player UI (both driven by [data-bind] hooks).
+import { $, $$, el } from "../core/dom.js";
+import { fmtTime } from "../core/format.js";
+import { clamp } from "../core/dom.js";
+import { settings } from "../core/settings.js";
+import { player, engine } from "../player/player.js";
+import { library, libraryEvents } from "../library/library.js";
+import { icon } from "./icons.js";
+import { modal, toast } from "./feedback.js";
+
+let seeking = false;
+let lastArtKey = null;
+let posTick = 0;
+
+const bind = (name) => $$(`[data-bind="${name}"]`);
+
+function setPlayIcons() {
+  const paused = engine.paused;
+  const markup = icon(paused ? "play" : "pause", "fill");
+  for (const b of bind("play")) {
+    b.innerHTML = markup;
+    b.setAttribute("aria-label", paused ? "Play" : "Pause");
+  }
+}
+
+function paintArt(track) {
+  const key = track ? `${track.id}:${!!track.artBlob}` : "none";
+  if (key === lastArtKey) return;
+  lastArtKey = key;
+  const url = track ? library.artUrl(track) : null;
+  for (const node of bind("art")) {
+    node.innerHTML = url
+      ? `<img src="${url}" alt="${track.album ? `${track.album} cover` : "Track artwork"}" loading="lazy" decoding="async">`
+      : icon("music", "ico-lg");
+  }
+}
+
+export function syncPlayerUI() {
+  const t = player.current;
+  const dur = player.duration;
+  const cur = engine.currentTime;
+
+  for (const n of bind("title")) n.textContent = t ? t.title : "Nothing playing";
+  for (const n of bind("sub")) n.textContent = t ? (t.artist || (t.source === "url" ? "Audio link" : "Local file")) : "Add a file or paste an audio link";
+  paintArt(t);
+
+  for (const n of bind("cur")) n.textContent = fmtTime(cur);
+  for (const n of bind("dur")) n.textContent = dur ? fmtTime(dur) : "--:--";
+  const pct = dur ? Math.min(100, (cur / dur) * 100) : 0;
+  for (const n of bind("seek")) {
+    if (!seeking) n.value = String(dur ? Math.round((cur / dur) * 1000) : 0);
+    n.style.setProperty("--fill", `${pct}%`);
+    n.setAttribute("aria-valuetext", `${fmtTime(cur)} of ${fmtTime(dur)}`);
+  }
+  for (const n of bind("progress")) {
+    n.style.setProperty("--fill", `${dur ? (cur / dur) * 100 : 0}%`);
+  }
+  for (const n of bind("progressline")) n.style.width = `${dur ? Math.min(100, (cur / dur) * 100) : 0}%`;
+  for (const n of bind("fav")) {
+    n.classList.toggle("fav-on", !!(t && t.fav));
+    n.setAttribute("aria-pressed", t && t.fav ? "true" : "false");
+    n.innerHTML = icon("heart", t && t.fav ? "fill" : "");
+  }
+  for (const n of bind("speed")) n.textContent = `${engine.rate}×`;
+  for (const n of bind("volume")) {
+    if (document.activeElement !== n) n.value = String(Math.round((settings.muted ? 0 : settings.volume) * 100));
+    n.style.setProperty("--fill", `${(settings.muted ? 0 : settings.volume) * 100}%`);
+  }
+  for (const n of bind("mute")) n.innerHTML = icon(settings.muted || settings.volume === 0 ? "mute" : settings.volume < 0.5 ? "volume1" : "volume");
+  for (const n of bind("shuffle")) {
+    n.setAttribute("aria-pressed", settings.shuffle ? "true" : "false");
+    n.classList.toggle("is-active", !!settings.shuffle);
+  }
+  for (const n of bind("repeat")) {
+    const mode = settings.repeat;
+    n.innerHTML = icon(mode === "one" ? "repeat1" : "repeat");
+    n.setAttribute("aria-pressed", mode !== "off" ? "true" : "false");
+    n.classList.toggle("is-active", mode !== "off");
+    n.title = `Repeat: ${mode === "off" ? "off" : mode === "all" ? "playlist" : "track"} (L)`;
+  }
+  for (const n of bind("ab")) {
+    const { a, b } = player.ab;
+    n.textContent = a === null ? "A–B" : b === null ? `A ${fmtTime(a)}` : `${fmtTime(a)}–${fmtTime(b)}`;
+    n.classList.toggle("is-active", a !== null);
+  }
+  for (const n of bind("queuecount")) n.textContent = String(player.queue.length);
+  setPlayIcons();
+  const playing = !engine.paused;
+  document.body.classList.toggle("is-playing", playing);
+}
+
+export function speedDialog() {
+  const body = el("div", { class: "stack" });
+  const chips = el("div", { class: "eq-preset-list" });
+  const rates = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3];
+  const paint = () => {
+    chips.innerHTML = "";
+    for (const r of rates) {
+      chips.append(el("button", {
+        class: `chip ${Math.abs(engine.rate - r) < 0.001 ? "active" : ""}`,
+        type: "button",
+        onclick: () => { player.setRate(r); paint(); syncPlayerUI(); },
+      }, `${r}×`));
+    }
+  };
+  paint();
+  const custom = el("input", { class: "input", type: "number", min: "0.25", max: "3", step: "0.05", value: String(engine.rate), "aria-label": "Custom speed" });
+  body.append(
+    el("p", { class: "small muted", text: "Playback speed from 0.25× to 3×. Pitch is preserved where the browser supports it." }),
+    chips,
+    el("div", { class: "field-row" },
+      custom,
+      el("button", {
+        class: "btn", type: "button",
+        onclick: () => {
+          const v = clamp(Number(custom.value) || 1, 0.25, 3);
+          player.setRate(v);
+          custom.value = String(v);
+          paint(); syncPlayerUI();
+        },
+      }, "Set"),
+      el("button", { class: "btn btn-ghost", type: "button", onclick: () => { player.setRate(1); custom.value = "1"; paint(); syncPlayerUI(); } }, "Reset"),
+    ),
+  );
+  modal({ title: "Playback speed", body });
+}
+
+function sleepDialog() {
+  const body = el("div", { class: "stack" },
+    el("p", { class: "small muted", text: "Playback fades out and pauses when the timer ends." }),
+  );
+  const row = el("div", { class: "eq-preset-list" });
+  for (const min of [5, 10, 15, 30, 45, 60, 90]) {
+    row.append(el("button", {
+      class: "chip", type: "button",
+      onclick: () => {
+        player.setSleepTimer(min);
+        toast(`Sleep timer set for ${min} minutes`, { type: "ok" });
+        syncPlayerUI();
+      },
+    }, `${min} min`));
+  }
+  body.append(row, el("button", {
+    class: "btn btn-ghost btn-block", type: "button",
+    onclick: () => { player.clearSleepTimer(); toast("Sleep timer cancelled"); syncPlayerUI(); },
+  }, "Cancel timer"));
+  modal({ title: "Sleep timer", body });
+}
+
+function handleAction(action, node) {
+  switch (action) {
+    case "play": player.toggle(); break;
+    case "next": player.next(); break;
+    case "prev": player.prev(); break;
+    case "shuffle": player.setShuffle(); syncPlayerUI(); break;
+    case "repeat": player.cycleRepeat(); syncPlayerUI(); break;
+    case "fav": {
+      if (!player.current) break;
+      library.toggleFav(player.current.id).then((fav) => {
+        if (player.current) player.current.fav = !!fav;
+        syncPlayerUI();
+        toast(fav ? "Added to favourites" : "Removed from favourites", { type: "ok", timeout: 2200 });
+      });
+      break;
+    }
+    case "mute": player.toggleMute(); syncPlayerUI(); break;
+    case "volume-down": player.setVolume(settings.volume - 0.05); syncPlayerUI(); break;
+    case "volume-up": player.setVolume(settings.volume + 0.05); syncPlayerUI(); break;
+    case "seek-back": player.seekBy(-5); break;
+    case "seek-fwd": player.seekBy(10); break;
+    case "speed": speedDialog(); break;
+    case "sleep": sleepDialog(); break;
+    case "expand": openFullPlayer(); break;
+    case "collapse": closeFullPlayer(); break;
+    case "fullscreen": {
+      const target = $("#fullplayer");
+      if (!document.fullscreenElement) target?.requestFullscreen?.().catch(() => toast("Full screen is not available in this browser", { type: "error" }));
+      else document.exitFullscreen?.();
+      break;
+    }
+    case "ab": {
+      const { a, b } = player.ab;
+      if (a === null) { player.setA(); toast(`A set at ${fmtTime(player.currentTime)}`, { timeout: 2000 }); }
+      else if (b === null) { player.setB(); toast(`B set at ${fmtTime(player.currentTime)} — looping`, { timeout: 2200 }); }
+      else { player.clearAB(); toast("A–B repeat cleared", { timeout: 2000 }); }
+      syncPlayerUI();
+      break;
+    }
+    default: break;
+  }
+}
+
+export function openFullPlayer() {
+  const fp = $("#fullplayer");
+  if (!fp) return;
+  fp.classList.add("open");
+  fp.setAttribute("aria-hidden", "false");
+  document.body.classList.add("no-scroll");
+  syncPlayerUI();
+}
+
+export function closeFullPlayer() {
+  const fp = $("#fullplayer");
+  if (!fp) return;
+  fp.classList.remove("open");
+  fp.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("no-scroll");
+}
+
+export function initPlayerUI() {
+  document.addEventListener("click", (ev) => {
+    const node = ev.target instanceof Element ? ev.target.closest("[data-action]") : null;
+    if (!node) return;
+    const action = node.dataset.action;
+    if (!action) return;
+    ev.preventDefault();
+    handleAction(action, node);
+  });
+
+  document.addEventListener("input", (ev) => {
+    const t = ev.target;
+    if (!(t instanceof HTMLInputElement)) return;
+    if (t.matches('[data-bind="seek"]')) {
+      seeking = true;
+      const dur = player.duration;
+      if (dur) {
+        const t2 = (Number(t.value) / 1000) * dur;
+        for (const n of bind("cur")) n.textContent = fmtTime(t2);
+      }
+    } else if (t.matches('[data-bind="volume"]')) {
+      player.setVolume(Number(t.value) / 100);
+    }
+  });
+
+  document.addEventListener("change", (ev) => {
+    const t = ev.target;
+    if (!(t instanceof HTMLInputElement)) return;
+    if (t.matches('[data-bind="seek"]')) {
+      const dur = player.duration;
+      if (dur) player.seek((Number(t.value) / 1000) * dur);
+      seeking = false;
+      syncPlayerUI();
+    }
+  });
+
+  document.addEventListener("pointerup", () => { if (seeking) { seeking = false; syncPlayerUI(); } });
+
+  player.addEventListener("track", syncPlayerUI);
+  player.addEventListener("playing-track", syncPlayerUI);
+  player.addEventListener("time", () => {
+    syncPlayerUI();
+    if (Date.now() - posTick > 1000) { posTick = Date.now(); player.updateMediaPosition(); }
+  });
+  for (const type of ["play", "pause", "playing", "loaded", "volume", "rate", "repeat", "shuffle", "queue-changed", "fx-changed", "ab"]) {
+    player.addEventListener(type, syncPlayerUI);
+  }
+  player.addEventListener("error", (e) => {
+    const err = e.detail || {};
+    toast(err.title || "Playback error", { type: "error", timeout: 6000 });
+  });
+  libraryEvents.addEventListener("track-updated", syncPlayerUI);
+  libraryEvents.addEventListener("library-changed", syncPlayerUI);
+
+  const trackArea = document.querySelector(".pb-track");
+  if (trackArea) {
+    trackArea.addEventListener("click", (ev) => {
+      if (ev.target.closest("[data-action]")) return;
+      if (window.innerWidth <= 900) openFullPlayer();
+    });
+  }
+
+  // keyboard-independent refresh after view changes
+  window.addEventListener("resize", () => { if (seeking) seeking = false; });
+
+  syncPlayerUI();
+}

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Support &amp; Community – WavePlay Audio Player</title>
+<meta name="description" content="Get help with WavePlay: report a bug with a ready-made diagnostic report, request a feature, or join the Telegram community and GitHub project.">
+<link rel="canonical" href="https://waveplay.app/support">
+<meta name="theme-color" content="#0b0d12">
+<meta name="color-scheme" content="dark light">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WavePlay">
+<meta property="og:title" content="Support &amp; Community – WavePlay Audio Player">
+<meta property="og:description" content="Get help with WavePlay: report a bug with a ready-made diagnostic report, request a feature, or join the Telegram community and GitHub project.">
+<meta property="og:url" content="https://waveplay.app/support">
+<meta property="og:image" content="https://waveplay.app/assets/images/og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Support &amp; Community – WavePlay Audio Player">
+<meta name="twitter:description" content="Get help with WavePlay: report a bug with a ready-made diagnostic report, request a feature, or join the Telegram community and GitHub project.">
+<meta name="twitter:image" content="https://waveplay.app/assets/images/og-cover.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/css/base.css?v=1.0.0">
+<link rel="stylesheet" href="../assets/css/pages.css?v=1.0.0">
+</head>
+<body>
+<header class="site-header">
+  <div class="page-wrap">
+    <a class="brand" href="../" aria-label="WavePlay home">
+      <img src="../assets/icons/icon-96.png" alt="WavePlay logo" width="34" height="34">
+      <span class="brand-text"><span class="brand-name">WavePlay</span><span class="brand-sub">Audio player</span></span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../">Home</a><a href="../mp3-player/">MP3 player</a><a href="../audio-url-player/" class="hide-sm">Audio URL player</a><a href="../embed-generator/">Embed generator</a><a href="../tools/">Audio tools</a><a href="../help/">Help</a>
+      <a class="btn btn-sm btn-primary" href="../" style="margin-left:8px">Open player</a>
+    </nav>
+  </div>
+</header>
+<div class="page-body">
+
+<div class="page-wrap">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span>Support</nav>
+  <div class="page-hero">
+    <h1>Support &amp; community</h1>
+    <p class="lead">WavePlay is built and maintained in the open. Report a bug, ask for a feature, or just say hello in the Telegram community.</p>
+  </div>
+
+  <div class="support-grid">
+    <div class="support-card">
+      <span class="ico-wrap" data-icon="github"></span>
+      <h3>Contact the developer</h3>
+      <p>Bugs, ideas and pull requests are welcome on GitHub. The source is public and issues are read directly.</p>
+      <a class="btn btn-primary" href="https://github.com/process-killed" rel="noopener" target="_blank" data-github><span class="ico-wrap" data-icon="github"></span>github.com/process-killed</a>
+    </div>
+    <div class="support-card">
+      <span class="ico-wrap" data-icon="telegram"></span>
+      <h3>Telegram community</h3>
+      <p>Fastest place for updates, quick questions and release notes. No account linking, no verification bot.</p>
+      <a class="btn btn-primary" href="https://t.me/Process_killed" rel="noopener" target="_blank" data-telegram><span class="ico-wrap" data-icon="telegram"></span>t.me/Process_killed</a>
+    </div>
+    <div class="support-card">
+      <span class="ico-wrap" data-icon="keyboard"></span>
+      <h3>Help centre</h3>
+      <p>Step-by-step answers for playing links, importing files, installing the app, CORS errors and formats.</p>
+      <a class="btn" href="../help/"><span class="ico-wrap" data-icon="info"></span>Read the docs</a>
+    </div>
+  </div>
+
+  <h2 style="margin-top:36px">Report a bug</h2>
+  <div class="gen-grid">
+    <div class="card">
+      <div class="field"><label for="bugWhat">What went wrong?</label><textarea class="textarea" id="bugWhat" placeholder="The player stops after about 10 seconds when I open an .m4a link on my phone."></textarea></div>
+      <div class="field"><label for="bugSteps">Steps to reproduce</label><textarea class="textarea" id="bugSteps" placeholder="1. Open the app on Android Chrome&#10;2. Paste the link&#10;3. Press play"></textarea></div>
+      <div class="field"><label for="bugExpected">What did you expect?</label><textarea class="textarea" id="bugExpected" placeholder="The track should keep playing."></textarea></div>
+      <div class="field">
+        <label for="bugShot">Screenshot (optional)</label>
+        <input class="input" type="file" id="bugShot" accept="image/*">
+        <div id="bugShotPreview"></div>
+        <p class="hint">The screenshot stays on your device. Attach it manually in Telegram or GitHub — this page never uploads anything.</p>
+      </div>
+      <button class="btn btn-primary" type="button" id="buildReport"><span class="ico-wrap" data-icon="edit"></span>Build report &amp; copy</button>
+      <div id="reportOut" hidden style="margin-top:14px">
+        <div class="label">Your report</div>
+        <textarea class="textarea" id="reportText" rows="10" readonly aria-label="Generated bug report" style="font-family:var(--font-num);font-size:0.8rem"></textarea>
+        <div class="row wrap" style="gap:8px;margin-top:8px">
+          <button class="btn btn-sm" type="button" id="copyReport"><span class="ico-wrap" data-icon="copy"></span>Copy again</button>
+          <a class="btn btn-sm" href="https://t.me/Process_killed" rel="noopener" target="_blank" data-telegram>Open Telegram</a>
+          <a class="btn btn-sm" href="https://github.com/process-killed" rel="noopener" target="_blank" data-github>Open GitHub</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <div class="card-title"><h2>Diagnostic information</h2></div>
+        <p class="small muted">Copy this into your report. It contains no personal data, cookies, file names or file contents.</p>
+        <pre class="diag-box" id="diagBox">Collecting…</pre>
+        <div class="row wrap" style="gap:8px;margin-top:10px">
+          <button class="btn btn-sm" type="button" id="copyDiag"><span class="ico-wrap" data-icon="copy"></span>Copy</button>
+          <button class="btn btn-sm btn-ghost" type="button" id="downloadDiag"><span class="ico-wrap" data-icon="download"></span>Download .txt</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><h2>Feature requests</h2></div>
+        <p class="small muted">Send ideas to the Telegram channel or open an issue on GitHub. Useful details: the device, the format you want supported, and what you are trying to do.</p>
+        <div class="row wrap" style="gap:8px">
+          <a class="btn btn-sm" href="https://t.me/Process_killed" rel="noopener" target="_blank">Telegram</a>
+          <a class="btn btn-sm" href="https://github.com/process-killed" rel="noopener" target="_blank">GitHub</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><h2>Before you report</h2></div>
+        <ul class="small muted" style="padding-left:1.1rem;margin:0">
+          <li>Try the same link in a new tab — if it does not play there either, the file or the server is the problem.</li>
+          <li>Check the <a href="../help/#errors">error guide</a> for CORS and format explanations.</li>
+          <li>Reload with a hard refresh to rule out an old cached version.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+<footer class="site-footer">
+  <div class="page-wrap">
+    <div class="cols">
+      <div>
+        <div class="row" style="gap:10px;margin-bottom:8px">
+          <img src="../assets/icons/icon-96.png" alt="" width="28" height="28" style="border-radius:8px">
+          <strong style="color:var(--text)">WavePlay</strong>
+        </div>
+        <p class="small" style="color:var(--muted-2);margin:0 0 10px">Your music. Your browser. Your control.<br>Free online audio player — nothing leaves your device.</p>
+        <a href="https://github.com/process-killed" rel="noopener" target="_blank">GitHub</a>
+        <a href="https://t.me/Process_killed" rel="noopener" target="_blank">Telegram community</a>
+      </div>
+      <div><h4>Player</h4><a href="../audio-url-player/">Audio URL player</a><a href="../mp3-player/">MP3 player</a><a href="../online-audio-player/">Online audio player</a><a href="../">Open the app</a></div><div><h4>Tools</h4><a href="../tools/">Audio tools</a><a href="../embed-generator/">Embed generator</a><a href="../audio-embed-generator/">Audio embed player</a><a href="../install/">Install guide</a></div><div><h4>Project</h4><a href="../help/">Help centre</a><a href="../support/">Support</a><a href="../privacy/">Privacy policy</a><a href="../terms/">Terms of use</a></div>
+    </div>
+    <div class="fine">
+      <span>© 2026 WavePlay. Built by <a href="https://github.com/process-killed" rel="noopener" target="_blank" style="display:inline">process-killed</a>.</span>
+      <span>Version 1.0.0 · browser-only audio player</span>
+    </div>
+  </div>
+</footer>
+<script type="module" src="../src/pages/support.js?v=1.0.0"></script>
+<script type="module" src="../src/pages/static.js?v=1.0.0"></script>
+</body>
+</html>

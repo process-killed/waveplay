@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Help Centre – How to Play Audio Links, Install &amp; Fix Errors | WavePlay</title>
+<meta name="description" content="WavePlay help: play an audio URL, add local files, build playlists, install the PWA, create embeds, fix unsupported formats, understand CORS limits and use the equalizer.">
+<link rel="canonical" href="https://waveplay.app/help">
+<meta name="theme-color" content="#0b0d12">
+<meta name="color-scheme" content="dark light">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WavePlay">
+<meta property="og:title" content="Help Centre – How to Play Audio Links, Install &amp; Fix Errors | WavePlay">
+<meta property="og:description" content="WavePlay help: play an audio URL, add local files, build playlists, install the PWA, create embeds, fix unsupported formats, understand CORS limits and use the equalizer.">
+<meta property="og:url" content="https://waveplay.app/help">
+<meta property="og:image" content="https://waveplay.app/assets/images/og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Help Centre – How to Play Audio Links, Install &amp; Fix Errors | WavePlay">
+<meta name="twitter:description" content="WavePlay help: play an audio URL, add local files, build playlists, install the PWA, create embeds, fix unsupported formats, understand CORS limits and use the equalizer.">
+<meta name="twitter:image" content="https://waveplay.app/assets/images/og-cover.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/css/base.css?v=1.0.0">
+<link rel="stylesheet" href="../assets/css/pages.css?v=1.0.0">
+</head>
+<body>
+<header class="site-header">
+  <div class="page-wrap">
+    <a class="brand" href="../" aria-label="WavePlay home">
+      <img src="../assets/icons/icon-96.png" alt="WavePlay logo" width="34" height="34">
+      <span class="brand-text"><span class="brand-name">WavePlay</span><span class="brand-sub">Audio player</span></span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../">Home</a><a href="../mp3-player/">MP3 player</a><a href="../audio-url-player/" class="hide-sm">Audio URL player</a><a href="../embed-generator/">Embed generator</a><a href="../tools/">Audio tools</a><a href="../help/">Help</a>
+      <a class="btn btn-sm btn-primary" href="../" style="margin-left:8px">Open player</a>
+    </nav>
+  </div>
+</header>
+<div class="page-body">
+
+<div class="page-wrap narrow">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span>Help centre</nav>
+  <div class="page-hero"><h1>Help centre</h1>
+  <p class="lead">Everything you need to play audio links, import files, install the app and fix the errors browsers throw at you.</p></div>
+
+  <div class="doc-nav">
+    <a href="#url">Play a URL</a><a href="#files">Local files</a><a href="#playlists">Playlists</a>
+    <a href="#install">Install</a><a href="#embed">Embeds</a><a href="#errors">Errors</a>
+    <a href="#cors">CORS</a><a href="#equalizer">Equalizer</a><a href="#shortcuts">Shortcuts</a>
+  </div>
+
+  <div class="prose">
+    <h2 id="url">How to play an audio URL</h2>
+    <ol>
+      <li>Open WavePlay and stay on the Home tab.</li>
+      <li>Paste a <strong>direct</strong> audio link into the box — it should end in <code>.mp3</code>, <code>.m4a</code>, <code>.ogg</code>, <code>.opus</code>, <code>.wav</code>, <code>.flac</code> or <code>.m3u8</code>.</li>
+      <li>Press <strong>Play</strong>. WavePlay validates the link, detects the format and starts playback.</li>
+    </ol>
+    <p>A page URL such as <code>https://music.example.com/song/123</code> is a web page, not an audio file. WavePlay will tell you when a link returns HTML instead of audio. To find the real file, open the page, right-click the player (or long-press on mobile) and copy the media address.</p>
+    <div class="callout"><strong>Sharing a track:</strong> use <code>/play?url=…</code> — that page plays the single link with a big play button and no account. Generate it from the player, or build it by URL-encoding the audio link.</div>
+
+    <h2 id="files">How to add local files</h2>
+    <ol>
+      <li>Choose <strong>Add files</strong> in the library, or drag audio files anywhere onto the page.</li>
+      <li>WavePlay reads tags (ID3, MP4, FLAC, Ogg) and duration locally, then stores the track in your browser.</li>
+      <li>Files stay on your device. Nothing is uploaded — there is no server to upload to.</li>
+    </ol>
+    <p>On Chrome and Edge you can import a whole folder. Safari and Firefox do not expose folder picking; select multiple files instead. If storage is full, WavePlay keeps the track's metadata but cannot keep the audio; you can change that behaviour in <em>Settings → Library &amp; data</em>.</p>
+
+    <h2 id="playlists">How to create playlists</h2>
+    <ol>
+      <li>Open <strong>Playlists → New playlist</strong>, give it a name.</li>
+      <li>In your library, open the ⋯ menu on a track and choose <strong>Add to playlist…</strong>.</li>
+      <li>Drag rows inside a playlist to reorder them, and use <strong>Export M3U</strong> to save the list.</li>
+    </ol>
+    <p>Favourites and Recently played are smart playlists that build themselves. Importing an M3U restores remote links; local file paths cannot be restored automatically because browsers do not give a page access to file paths.</p>
+
+    <h2 id="install">How to install the PWA</h2>
+    <p><strong>Android (Chrome, Edge, Samsung Internet):</strong> open the site, tap the ⋮ menu and choose <em>Install app</em> or <em>Add to Home screen</em>.</p>
+    <p><strong>iPhone / iPad:</strong> open the site in Safari, tap Share, then <em>Add to Home Screen</em>. Chrome on iOS cannot install web apps.</p>
+    <p><strong>Desktop:</strong> use the install icon in the address bar, or the browser menu → <em>Install WavePlay</em>.</p>
+    <p>After installing, the interface opens offline and your playlists stay available. Remote audio links still need a connection — only files you kept locally work without one.</p>
+
+    <h2 id="embed">How to create an embed</h2>
+    <ol>
+      <li>Open the <a href="../embed-generator/">embed generator</a>.</li>
+      <li>Paste a direct audio URL and adjust the layout, theme, colours and size.</li>
+      <li>Copy the iframe code into your site, or share the direct embed link.</li>
+    </ol>
+    <p>The embed is a plain iframe: it cannot read your page, and your page cannot read it. Autoplay is requested but browsers may block it; the play button always works.</p>
+
+    <h2 id="errors">Unsupported format and error messages</h2>
+    <p><strong>“Format not supported by this browser”.</strong> Browsers decode a fixed set of codecs. MP3, WAV, OGG/Opus and M4A/AAC work almost everywhere; FLAC works in Chrome, Edge and Firefox but not older Safari; WMA and DRM-protected files never work. Converting the file to MP3 or WAV with the <a href="../tools/">audio tools</a> usually solves it.</p>
+    <p><strong>“This link is a web page, not an audio file”.</strong> The server returned HTML. Copy the direct media URL instead.</p>
+    <p><strong>“Audio not found (404)” or “link has expired”.</strong> Signed links from streaming services expire quickly. Reload the original page to get a fresh link.</p>
+    <p><strong>“Playback could not start”.</strong> Some browsers require a user gesture before audio. Press play again — the second press is always a real gesture.</p>
+    <p><strong>Silent playback with a working timeline.</strong> The file may be silent, or the equalizer preamp is turned far down. Reset the equalizer from its panel.</p>
+
+    <h2 id="cors">CORS limitations, explained</h2>
+    <p>CORS is a browser security rule. Reading an audio file's bytes (for metadata, waveform or the equalizer) requires the audio host to send an <code>Access-Control-Allow-Origin</code> header. Many hosts do not.</p>
+    <p>When that happens, WavePlay keeps playing the audio directly through the browser's own audio element — playback is never sacrificed — but disables the equalizer, the visualizer and waveform extraction for that track. Local files always allow everything because they never leave the browser.</p>
+    <p>There is no way around this from a web page, and WavePlay will not try: bypassing CORS would mean routing your audio through someone else's server.</p>
+
+    <h2 id="equalizer">How to use the equalizer</h2>
+    <ol>
+      <li>Open the <strong>Equalizer</strong> tab and switch it on.</li>
+      <li>Pick a preset (Rock, Vocal, Podcast…) or drag the bands.</li>
+      <li>Use <strong>Preamp</strong> to avoid clipping when boosting, and <strong>Save preset</strong> to keep your own curve.</li>
+    </ol>
+    <p>Switching the equalizer off is a true bypass: the audio path is restored untouched. The equalizer needs a CORS-enabled source, so it is unavailable for some remote links — the panel tells you when that is the case.</p>
+
+    <h2 id="shortcuts">Keyboard shortcuts</h2>
+    <div class="kbd-guide">
+      <div><span>Play / pause</span><kbd>Space</kbd></div>
+      <div><span>Rewind / forward</span><kbd>← →</kbd></div>
+      <div><span>Volume</span><kbd>↑ ↓</kbd></div>
+      <div><span>Mute</span><kbd>M</kbd></div>
+      <div><span>Full-screen player</span><kbd>F</kbd></div>
+      <div><span>Next / previous</span><kbd>N / P</kbd></div>
+      <div><span>Loop mode</span><kbd>L</kbd></div>
+      <div><span>Shuffle</span><kbd>S</kbd></div>
+      <div><span>Search</span><kbd>/</kbd></div>
+      <div><span>Command palette</span><kbd>Ctrl/⌘ K</kbd></div>
+    </div>
+    <p>Shortcuts are ignored while you are typing in a field, and can be turned off in Settings.</p>
+
+    <h2 id="privacy">Where my data lives</h2>
+    <p>In this browser only: IndexedDB for tracks and playlists, localStorage for preferences. Clearing site data removes everything. See the <a href="../privacy/">privacy policy</a> for the full detail.</p>
+  </div>
+</div>
+
+</div>
+<footer class="site-footer">
+  <div class="page-wrap">
+    <div class="cols">
+      <div>
+        <div class="row" style="gap:10px;margin-bottom:8px">
+          <img src="../assets/icons/icon-96.png" alt="" width="28" height="28" style="border-radius:8px">
+          <strong style="color:var(--text)">WavePlay</strong>
+        </div>
+        <p class="small" style="color:var(--muted-2);margin:0 0 10px">Your music. Your browser. Your control.<br>Free online audio player — nothing leaves your device.</p>
+        <a href="https://github.com/process-killed" rel="noopener" target="_blank">GitHub</a>
+        <a href="https://t.me/Process_killed" rel="noopener" target="_blank">Telegram community</a>
+      </div>
+      <div><h4>Player</h4><a href="../audio-url-player/">Audio URL player</a><a href="../mp3-player/">MP3 player</a><a href="../online-audio-player/">Online audio player</a><a href="../">Open the app</a></div><div><h4>Tools</h4><a href="../tools/">Audio tools</a><a href="../embed-generator/">Embed generator</a><a href="../audio-embed-generator/">Audio embed player</a><a href="../install/">Install guide</a></div><div><h4>Project</h4><a href="../help/">Help centre</a><a href="../support/">Support</a><a href="../privacy/">Privacy policy</a><a href="../terms/">Terms of use</a></div>
+    </div>
+    <div class="fine">
+      <span>© 2026 WavePlay. Built by <a href="https://github.com/process-killed" rel="noopener" target="_blank" style="display:inline">process-killed</a>.</span>
+      <span>Version 1.0.0 · browser-only audio player</span>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="../src/pages/static.js?v=1.0.0"></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Free Audio Tools Online – Trim, Convert, Fade &amp; Inspect Audio | WavePlay</title>
+<meta name="description" content="Free browser-based audio tools: file info, metadata viewer, waveform, visualizer, volume, trim, split, silence detection, speed, fades, WAV conversion, size and duration calculators, tag editor and playlist generator.">
+<link rel="canonical" href="https://waveplay.app/tools">
+<meta name="theme-color" content="#0b0d12">
+<meta name="color-scheme" content="dark light">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WavePlay">
+<meta property="og:title" content="Free Audio Tools Online – Trim, Convert, Fade &amp; Inspect Audio | WavePlay">
+<meta property="og:description" content="Free browser-based audio tools: file info, metadata viewer, waveform, visualizer, volume, trim, split, silence detection, speed, fades, WAV conversion, size and duration calculators, tag editor and playlist generator.">
+<meta property="og:url" content="https://waveplay.app/tools">
+<meta property="og:image" content="https://waveplay.app/assets/images/og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free Audio Tools Online – Trim, Convert, Fade &amp; Inspect Audio | WavePlay">
+<meta name="twitter:description" content="Free browser-based audio tools: file info, metadata viewer, waveform, visualizer, volume, trim, split, silence detection, speed, fades, WAV conversion, size and duration calculators, tag editor and playlist generator.">
+<meta name="twitter:image" content="https://waveplay.app/assets/images/og-cover.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/css/base.css?v=1.0.0">
+<link rel="stylesheet" href="../assets/css/pages.css?v=1.0.0">
+</head>
+<body>
+<header class="site-header">
+  <div class="page-wrap">
+    <a class="brand" href="../" aria-label="WavePlay home">
+      <img src="../assets/icons/icon-96.png" alt="WavePlay logo" width="34" height="34">
+      <span class="brand-text"><span class="brand-name">WavePlay</span><span class="brand-sub">Audio player</span></span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../">Home</a><a href="../mp3-player/">MP3 player</a><a href="../audio-url-player/" class="hide-sm">Audio URL player</a><a href="../embed-generator/">Embed generator</a><a href="../tools/">Audio tools</a><a href="../help/">Help</a>
+      <a class="btn btn-sm btn-primary" href="../" style="margin-left:8px">Open player</a>
+    </nav>
+  </div>
+</header>
+<div class="page-body">
+
+<div class="page-wrap">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span>Audio tools</nav>
+  <div class="page-hero">
+    <h1>Audio tools studio</h1>
+    <p class="lead">Sixteen utilities that run entirely in your browser: inspect, trim, split, fade, convert, detect silence, edit tags and more. No uploads, no accounts, no waiting for a server.</p>
+  </div>
+  <div class="card card-pad-sm" id="toolsFile" style="display:flex;align-items:center;gap:10px;margin-bottom:16px"></div>
+  <div class="tools-grid">
+    <div class="tools-nav" id="toolsNav" role="tablist" aria-label="Audio tools"></div>
+    <div>
+      <div id="toolsPicker" style="margin-bottom:16px"></div>
+      <div id="toolPanel" class="card"></div>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:26px">
+    <strong>What runs where:</strong> decoding, processing and encoding all happen on your device with the Web Audio API. Large files are decoded only when a tool needs the samples, and WavePlay warns you before a decode that could strain a low-memory phone. Exports are written as 16-bit PCM WAV, the only audio format browsers can reliably encode without a bundled codec library.
+  </div>
+</div>
+
+</div>
+<footer class="site-footer">
+  <div class="page-wrap">
+    <div class="cols">
+      <div>
+        <div class="row" style="gap:10px;margin-bottom:8px">
+          <img src="../assets/icons/icon-96.png" alt="" width="28" height="28" style="border-radius:8px">
+          <strong style="color:var(--text)">WavePlay</strong>
+        </div>
+        <p class="small" style="color:var(--muted-2);margin:0 0 10px">Your music. Your browser. Your control.<br>Free online audio player — nothing leaves your device.</p>
+        <a href="https://github.com/process-killed" rel="noopener" target="_blank">GitHub</a>
+        <a href="https://t.me/Process_killed" rel="noopener" target="_blank">Telegram community</a>
+      </div>
+      <div><h4>Player</h4><a href="../audio-url-player/">Audio URL player</a><a href="../mp3-player/">MP3 player</a><a href="../online-audio-player/">Online audio player</a><a href="../">Open the app</a></div><div><h4>Tools</h4><a href="../tools/">Audio tools</a><a href="../embed-generator/">Embed generator</a><a href="../audio-embed-generator/">Audio embed player</a><a href="../install/">Install guide</a></div><div><h4>Project</h4><a href="../help/">Help centre</a><a href="../support/">Support</a><a href="../privacy/">Privacy policy</a><a href="../terms/">Terms of use</a></div>
+    </div>
+    <div class="fine">
+      <span>© 2026 WavePlay. Built by <a href="https://github.com/process-killed" rel="noopener" target="_blank" style="display:inline">process-killed</a>.</span>
+      <span>Version 1.0.0 · browser-only audio player</span>
+    </div>
+  </div>
+</footer>
+<script type="module" src="../src/pages/tools.js?v=1.0.0"></script>
+<script type="module" src="../src/pages/static.js?v=1.0.0"></script>
+</body>
+</html>

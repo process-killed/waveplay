@@ -1,0 +1,9 @@
+# WavePlay — free online audio player
+User-agent: *
+Allow: /
+Disallow: /embed
+Disallow: /play
+Disallow: /*?url=
+
+# Playback and embed URLs carry user-supplied audio links; they are not indexable pages.
+Sitemap: https://waveplay.app/sitemap.xml

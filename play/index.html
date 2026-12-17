@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Audio Player – Play a Shared Audio Link | WavePlay</title>
+<meta name="description" content="Play a shared audio link instantly in your browser. WavePlay opens direct MP3, WAV, OGG, M4A and HLS links with no account, no upload and no app install.">
+<link rel="canonical" href="https://waveplay.app/play">
+<meta name="theme-color" content="#0b0d12">
+<meta name="color-scheme" content="dark light">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WavePlay">
+<meta property="og:title" content="Audio Player – Play a Shared Audio Link | WavePlay">
+<meta property="og:description" content="Play a shared audio link instantly in your browser. WavePlay opens direct MP3, WAV, OGG, M4A and HLS links with no account, no upload and no app install.">
+<meta property="og:url" content="https://waveplay.app/play">
+<meta property="og:image" content="https://waveplay.app/assets/images/og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Audio Player – Play a Shared Audio Link | WavePlay">
+<meta name="twitter:description" content="Play a shared audio link instantly in your browser. WavePlay opens direct MP3, WAV, OGG, M4A and HLS links with no account, no upload and no app install.">
+<meta name="twitter:image" content="https://waveplay.app/assets/images/og-cover.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/css/base.css?v=1.0.0">
+<link rel="stylesheet" href="../assets/css/pages.css?v=1.0.0">
+</head>
+<body>
+<header class="site-header">
+  <div class="page-wrap">
+    <a class="brand" href="../" aria-label="WavePlay home">
+      <img src="../assets/icons/icon-96.png" alt="WavePlay logo" width="34" height="34">
+      <span class="brand-text"><span class="brand-name">WavePlay</span><span class="brand-sub">Audio player</span></span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../">Home</a><a href="../mp3-player/">MP3 player</a><a href="../audio-url-player/" class="hide-sm">Audio URL player</a><a href="../embed-generator/">Embed generator</a><a href="../tools/">Audio tools</a><a href="../help/">Help</a>
+      <a class="btn btn-sm btn-primary" href="../" style="margin-left:8px">Open player</a>
+    </nav>
+  </div>
+</header>
+<div class="page-body">
+
+<div class="page-wrap">
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span>Shared audio player</nav>
+  <div class="play-shell">
+    <div class="play-card">
+      <div class="play-art" id="playArt"></div>
+      <h1 class="play-title" id="playTitle" style="font-size:1.4rem">Shared audio</h1>
+      <div class="play-sub" id="playSub">Reading link…</div>
+      <div class="play-src" id="playSrc"></div>
+      <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-primary btn-lg" type="button" id="bigPlay" hidden>
+          <span class="ico-wrap" data-icon="play"></span>Play
+        </button>
+        <button class="btn" type="button" id="addToLibrary"><span class="ico-wrap" data-icon="plus"></span>Add to library</button>
+      </div>
+      <div class="play-actions">
+        <button class="btn btn-sm btn-ghost" type="button" id="copyPlayLink"><span class="ico-wrap" data-icon="link"></span>Copy link</button>
+        <a class="btn btn-sm btn-ghost" href="../embed-generator/" id="makeEmbed"><span class="ico-wrap" data-icon="code"></span>Make an embed</a>
+        <a class="btn btn-sm btn-ghost" href="../"><span class="ico-wrap" data-icon="home"></span>Open WavePlay</a>
+      </div>
+      <div class="small muted" id="playMeta" style="text-align:center;margin-top:14px"></div>
+      <div id="playLoading" class="hint" style="text-align:center;margin-top:10px" hidden>Loading audio…</div>
+    </div>
+
+    <div class="stack">
+      <div class="card" id="playMissing" hidden>
+        <h2 style="font-size:1.1rem">No audio link in this page</h2>
+        <p class="small muted">A shared playback link looks like <code>/play?url=https%3A%2F%2Fexample.com%2Fsong.mp3</code>. Paste a direct audio link in the player to create one.</p>
+        <a class="btn btn-primary btn-sm" href="../">Open the player</a>
+      </div>
+      <div class="card">
+        <h3 style="font-size:1rem">About this page</h3>
+        <p class="small muted">This page plays a single audio link. Playback starts only when you press play — browsers block automatic sound, and WavePlay respects that. No account or sign-up is needed.</p>
+        <p class="small muted">If the audio does not start, the link may be a web page rather than a file, the server may block cross-site access, or your browser may not decode the format. Open the <a href="../help/#errors">troubleshooting guide</a> for each case.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:1rem">Mini player</h3>
+        <div class="row" style="gap:10px;flex-wrap:wrap">
+          <button class="btn btn-sm" type="button" data-action="play" data-bind="play"><span class="ico-wrap" data-icon="play"></span></button>
+          <button class="btn btn-sm" type="button" data-action="seek-back">−5s</button>
+          <button class="btn btn-sm" type="button" data-action="seek-fwd">+10s</button>
+          <button class="btn btn-sm" type="button" data-action="mute" data-bind="mute"><span class="ico-wrap" data-icon="volume"></span></button>
+          <span class="small mono" data-bind="cur">0:00</span>
+          <span class="small muted">/</span>
+          <span class="small mono" data-bind="dur">--:--</span>
+        </div>
+        <input class="pb-seek" type="range" min="0" max="1000" value="0" data-bind="seek" aria-label="Seek" style="width:100%;margin-top:10px">
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+<footer class="site-footer">
+  <div class="page-wrap">
+    <div class="cols">
+      <div>
+        <div class="row" style="gap:10px;margin-bottom:8px">
+          <img src="../assets/icons/icon-96.png" alt="" width="28" height="28" style="border-radius:8px">
+          <strong style="color:var(--text)">WavePlay</strong>
+        </div>
+        <p class="small" style="color:var(--muted-2);margin:0 0 10px">Your music. Your browser. Your control.<br>Free online audio player — nothing leaves your device.</p>
+        <a href="https://github.com/process-killed" rel="noopener" target="_blank">GitHub</a>
+        <a href="https://t.me/Process_killed" rel="noopener" target="_blank">Telegram community</a>
+      </div>
+      <div><h4>Player</h4><a href="../audio-url-player/">Audio URL player</a><a href="../mp3-player/">MP3 player</a><a href="../online-audio-player/">Online audio player</a><a href="../">Open the app</a></div><div><h4>Tools</h4><a href="../tools/">Audio tools</a><a href="../embed-generator/">Embed generator</a><a href="../audio-embed-generator/">Audio embed player</a><a href="../install/">Install guide</a></div><div><h4>Project</h4><a href="../help/">Help centre</a><a href="../support/">Support</a><a href="../privacy/">Privacy policy</a><a href="../terms/">Terms of use</a></div>
+    </div>
+    <div class="fine">
+      <span>© 2026 WavePlay. Built by <a href="https://github.com/process-killed" rel="noopener" target="_blank" style="display:inline">process-killed</a>.</span>
+      <span>Version 1.0.0 · browser-only audio player</span>
+    </div>
+  </div>
+</footer>
+<script type="module" src="../src/pages/play.js?v=1.0.0"></script>
+<script type="module" src="../src/pages/static.js?v=1.0.0"></script>
+</body>
+</html>

@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WavePlay – Free Online Audio Player | Play MP3, Music &amp; Audio Links</title>
+<meta name="description" content="Play MP3, WAV, OGG and supported audio streams online with WavePlay. Free browser-based audio player with playlists, equalizer, waveform, audio URL playback and PWA installation.">
+<link rel="canonical" href="https://waveplay.app/">
+<meta name="theme-color" content="#0b0d12">
+<meta name="color-scheme" content="dark light">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="author" content="WavePlay">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WavePlay">
+<meta property="og:title" content="WavePlay – Free Online Audio Player">
+<meta property="og:description" content="Play MP3, WAV, OGG and audio links in your browser. Playlists, equalizer, waveform, embeds and offline PWA — no uploads, no accounts.">
+<meta property="og:url" content="https://waveplay.app/">
+<meta property="og:image" content="assets/images/og-cover.png">
+<meta property="og:image:alt" content="WavePlay audio player interface">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="WavePlay – Free Online Audio Player">
+<meta name="twitter:description" content="A fast, private, browser-only audio player for MP3, WAV, OGG and direct audio links.">
+<meta name="twitter:image" content="assets/images/og-cover.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/css/base.css?v=1.0.0">
+<link rel="stylesheet" href="assets/css/app.css?v=1.0.0">
+<link rel="stylesheet" href="assets/css/pages.css?v=1.0.0">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "WavePlay",
+  "url": "https://waveplay.app/",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "Any (web browser)",
+  "browserRequirements": "Requires JavaScript and a browser with HTML5 audio support",
+  "description": "Free online audio player that plays MP3, WAV, OGG, M4A, FLAC and direct audio URLs in the browser, with playlists, equalizer, visualizer, embeds and offline support.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+  "featureList": [
+    "Play audio from a URL",
+    "Local file library with playlists",
+    "10-band equalizer",
+    "Real-time visualizer",
+    "Embeddable player generator",
+    "Progressive Web App with offline support"
+  ]
+}
+</script>
+</head>
+<body data-gate="on">
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<div id="app">
+  <aside class="sidebar" aria-label="Primary">
+    <a class="brand" href="./" aria-label="WavePlay home">
+      <img src="assets/icons/icon-96.png" alt="WavePlay logo" width="34" height="34">
+      <span class="brand-text">
+        <span class="brand-name">WavePlay</span>
+        <span class="brand-sub">Audio player</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <button class="nav-item active" type="button" data-view="home"><span class="ico-wrap" data-icon="home"></span><span>Home</span></button>
+      <button class="nav-item" type="button" data-view="library"><span class="ico-wrap" data-icon="music"></span><span>Library</span><span class="count" data-bind="queuecount"></span></button>
+      <button class="nav-item" type="button" data-view="playlists"><span class="ico-wrap" data-icon="list"></span><span>Playlists</span></button>
+      <button class="nav-item" type="button" data-view="visualizer"><span class="ico-wrap" data-icon="activity"></span><span>Visualizer</span></button>
+      <button class="nav-item" type="button" data-view="equalizer"><span class="ico-wrap" data-icon="sliders"></span><span>Equalizer</span></button>
+      <div class="nav-label">More</div>
+      <a class="nav-item" href="tools/"><span class="ico-wrap" data-icon="scissors"></span><span>Audio tools</span></a>
+      <a class="nav-item" href="embed-generator/"><span class="ico-wrap" data-icon="code"></span><span>Embed player</span></a>
+      <button class="nav-item" type="button" data-view="settings"><span class="ico-wrap" data-icon="settings"></span><span>Settings</span></button>
+    </nav>
+    <div class="sidebar-foot">
+      <button class="btn btn-primary" type="button" data-install><span class="ico-wrap" data-icon="install"></span><span>Install app</span></button>
+      <div class="sidebar-links">
+        <a href="help/">Help</a><a href="support/">Support</a><a href="privacy/">Privacy</a><a href="terms/">Terms</a>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <header class="topbar">
+      <div class="searchbox">
+        <span class="ico-wrap" data-icon="search"></span>
+        <input id="globalSearch" type="search" placeholder="Search your library…" aria-label="Search your library" autocomplete="off">
+        <kbd>/</kbd>
+      </div>
+      <div class="topbar-actions">
+        <span class="row small muted" style="gap:6px" title="Connection status">
+          <span class="status-dot" data-online-dot></span>
+          <span data-online-label>Online</span>
+        </span>
+        <button class="icon-btn" type="button" id="paletteBtn" title="Command palette (Ctrl/⌘ + K)" aria-label="Open command palette"><span class="ico-wrap" data-icon="keyboard"></span></button>
+        <button class="icon-btn" type="button" id="themeToggle" title="Toggle theme" aria-label="Toggle theme"><span class="ico-wrap" data-icon="moon"></span></button>
+        <button class="icon-btn" type="button" id="queueToggle" title="Toggle queue" aria-label="Toggle queue panel" aria-pressed="false"><span class="ico-wrap" data-icon="queue"></span></button>
+      </div>
+    </header>
+
+    <main id="main">
+      <div id="offlineBanner" class="notice info" hidden style="margin:14px 24px 0"><span class="ico-wrap" data-icon="wifi-off"></span><div><strong>You are offline</strong><span>Saved playlists and local files still play. Remote audio links need a connection.</span></div></div>
+      <div id="bootError" hidden style="padding:16px 24px 0"></div>
+
+      <!-- ================= HOME ================= -->
+      <section class="view active" id="view-home" aria-labelledby="homeTitle">
+        <div class="hero">
+          <h1 id="homeTitle">Play any audio link in your browser</h1>
+          <p class="lead">Paste a direct MP3, WAV, OGG, M4A or HLS link and WavePlay plays it instantly — no account, no upload, no server. Your files never leave your device.</p>
+          <form class="url-form" id="urlForm" novalidate>
+            <div class="searchbox">
+              <input id="urlInput" type="url" inputmode="url" placeholder="https://example.com/music/song.mp3" aria-label="Audio URL" autocomplete="off" spellcheck="false">
+            </div>
+            <button class="btn btn-primary btn-lg" type="submit" id="urlPlayBtn"><span class="ico-wrap" data-icon="play"></span>Play</button>
+            <button class="btn btn-lg" type="button" id="urlAddBtn"><span class="ico-wrap" data-icon="plus"></span>Add to library</button>
+          </form>
+          <div class="hero-actions">
+            <button class="btn" type="button" data-open-files><span class="ico-wrap" data-icon="upload"></span>Choose files</button>
+            <button class="btn" type="button" data-open-folder><span class="ico-wrap" data-icon="folder"></span>Import folder</button>
+            <button class="btn" type="button" id="sampleBtn"><span class="ico-wrap" data-icon="play"></span>Play sample</button>
+            <a class="btn btn-ghost" href="embed-generator/"><span class="ico-wrap" data-icon="code"></span>Make an embed</a>
+          </div>
+          <div class="hero-meta">
+            <span class="badge badge-accent">100% local</span>
+            <span class="badge">No sign-up</span>
+            <span class="badge">Works offline after install</span>
+          </div>
+          <div class="dropzone" id="dropzone">
+            Drag audio files anywhere on this page to add them to your library
+          </div>
+        </div>
+
+        <div id="installBanner" class="install-banner" hidden style="margin-top:16px">
+          <span class="ico-wrap" data-icon="install"></span>
+          <div class="grow">
+            <strong>Take WavePlay everywhere</strong>
+            <div class="small muted">Install for a cleaner, faster and more convenient listening experience.</div>
+          </div>
+          <button class="btn btn-sm btn-primary" type="button" data-install>Install</button>
+          <button class="btn btn-sm btn-ghost" type="button" data-install-help>How</button>
+          <button class="icon-btn sm" type="button" data-dismiss-install aria-label="Dismiss"><span class="ico-wrap" data-icon="x"></span></button>
+        </div>
+
+        <div class="section-head">
+          <h2>Quick actions</h2>
+        </div>
+        <div class="quick-grid">
+          <a class="quick-card" href="#/library"><span class="ico-wrap" data-icon="music"></span><span><strong>Your library</strong><span>Files, favourites and playback positions</span></span></a>
+          <a class="quick-card" href="tools/"><span class="ico-wrap" data-icon="scissors"></span><span><strong>Audio tools</strong><span>Trim, convert, fade, inspect and split — offline</span></span></a>
+          <a class="quick-card" href="embed-generator/"><span class="ico-wrap" data-icon="code"></span><span><strong>Embed player</strong><span>Turn any audio URL into an iframe player</span></span></a>
+          <a class="quick-card" href="help/"><span class="ico-wrap" data-icon="info"></span><span><strong>Help centre</strong><span>CORS, formats, install and shortcuts</span></span></a>
+        </div>
+
+        <div class="section-head">
+          <h2>Recently played</h2>
+          <div class="row"><span class="small muted" id="homeStats"></span></div>
+        </div>
+        <div class="tracklist" id="homeRecent"></div>
+
+        <div class="section-head">
+          <h2>Recent links</h2>
+        </div>
+        <div class="row wrap" id="recentUrls" style="gap:8px"></div>
+
+        <div class="section-head"><h2>About WavePlay</h2></div>
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>A real player, not a demo</h3>
+            <p class="small muted">WavePlay is a complete audio player that runs entirely in your browser. It plays local files and direct audio URLs, builds playlists, remembers where you stopped, applies a 10-band equalizer, draws real-time waveforms and installs as an offline app. Every feature works without a backend.</p>
+          </div>
+          <div class="card">
+            <h3>Built for slow phones too</h3>
+            <p class="small muted">Automatic performance profiles keep playback first: low-resolution visuals, no background timers and lazy loading on 2–3 GB devices; richer visuals where the hardware allows. Playback never depends on decorative effects.</p>
+          </div>
+          <div class="card">
+            <h3>Honest about limits</h3>
+            <p class="small muted">Browsers can only decode formats they support, and a normal web page is not an audio file. WavePlay tells you which links will not work, explains CORS restrictions, and never pretends to unlock DRM-protected or private audio.</p>
+          </div>
+          <div class="card">
+            <h3>Private by design</h3>
+            <p class="small muted">No accounts, no analytics, no uploads. Your library lives in this browser's own storage, and you can clear it at any time from Settings. Audio links you open are never sent to a third-party service.</p>
+          </div>
+        </div>
+
+        <div class="section-head"><h2>Frequently asked questions</h2></div>
+        <div class="faq">
+          <details><summary>How do I play an MP3 from a link?</summary><p>Paste the direct link to the audio file (it usually ends in .mp3, .m4a, .ogg or .wav) into the box above and press Play. If the link opens a web page instead of a file, copy the media address from that page first.</p></details>
+          <details><summary>Why does some audio refuse to load?</summary><p>Three common reasons: the link is not a direct media file, the server blocks cross-site requests (CORS), or the format is not decodable by your browser. WavePlay explains which one applies and offers a retry.</p></details>
+          <details><summary>Are my files uploaded anywhere?</summary><p>No. Files you add are read locally and stored in your browser's own storage when you allow it. Nothing is uploaded, and there is no server component at all.</p></details>
+          <details><summary>Can I use WavePlay offline?</summary><p>Yes, after installing it as an app. The interface, your playlists and any local files you kept will open offline. Remote audio links still need a connection.</p></details>
+        </div>
+
+        <div class="cta-band">
+          <div>
+            <h2>Ready when you are</h2>
+            <p>Paste a link, drop a file, or install the app for later.</p>
+          </div>
+          <div class="row wrap" style="gap:8px">
+            <button class="btn btn-primary" type="button" data-install>Install WavePlay</button>
+            <a class="btn" href="support/">Support &amp; community</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= LIBRARY ================= -->
+      <section class="view" id="view-library" aria-labelledby="libTitle">
+        <div class="view-head">
+          <h2 id="libTitle">Your library</h2>
+          <p>Files you add stay in this browser. Nothing is uploaded, and nothing is shared.</p>
+        </div>
+        <div class="row wrap" style="gap:8px;margin-bottom:12px">
+          <button class="btn btn-sm btn-primary" type="button" id="libImport"><span class="ico-wrap" data-icon="upload"></span>Add files</button>
+          <button class="btn btn-sm" type="button" id="libImportFolder"><span class="ico-wrap" data-icon="folder"></span>Import folder</button>
+          <label class="btn btn-sm" style="cursor:pointer">
+            <span class="ico-wrap" data-icon="list"></span>Import M3U
+            <input type="file" id="libImportM3u" accept=".m3u,.m3u8,audio/x-mpegurl" hidden>
+          </label>
+          <div class="seg" id="libTabs" role="group" aria-label="Library filter">
+            <button type="button" data-libtab="all" class="active">All</button>
+            <button type="button" data-libtab="fav">Favourites</button>
+            <button type="button" data-libtab="recent">Recent</button>
+          </div>
+          <div class="grow"></div>
+          <input class="input" id="libSearch" type="search" placeholder="Filter this list…" style="max-width:220px" aria-label="Filter library">
+          <select class="select" id="libSort" aria-label="Sort tracks" style="max-width:170px">
+            <option value="added">Recently added</option>
+            <option value="title">Title</option>
+            <option value="artist">Artist</option>
+            <option value="album">Album</option>
+            <option value="duration">Duration</option>
+            <option value="played">Recently played</option>
+          </select>
+          <button class="btn btn-sm btn-danger" type="button" id="libClear">Clear</button>
+        </div>
+        <div class="row-between" style="margin-bottom:6px">
+          <span class="small muted" id="libCount"></span>
+          <span class="small muted">Tip: right-click a track for more actions</span>
+        </div>
+        <div class="tracklist" id="libList"></div>
+      </section>
+
+      <!-- ================= PLAYLISTS ================= -->
+      <section class="view" id="view-playlists" aria-labelledby="plTitle">
+        <div class="view-head">
+          <h2 id="plTitle">Playlists</h2>
+          <p>Build collections, reorder tracks by dragging, and export them as M3U files.</p>
+        </div>
+        <div class="pl-grid" id="plGrid"></div>
+        <div id="plDetail" hidden></div>
+        <div class="row wrap" style="gap:8px;margin-top:18px">
+          <label class="btn btn-sm" style="cursor:pointer">
+            <span class="ico-wrap" data-icon="list"></span>Import M3U
+            <input type="file" id="plImportM3u" accept=".m3u,.m3u8,audio/x-mpegurl" hidden>
+          </label>
+          <span class="small muted">Imported M3U files add remote links; local paths cannot be restored by the browser.</span>
+        </div>
+      </section>
+
+      <!-- ================= VISUALIZER ================= -->
+      <section class="view" id="view-visualizer" aria-labelledby="vizTitle">
+        <div class="view-head">
+          <h2 id="vizTitle">Visualization studio</h2>
+          <p>Real-time audio visuals drawn from the Web Audio API. Rendering stops when the tab or the panel is hidden.</p>
+        </div>
+        <div class="viz-stage" id="vizStage">
+          <canvas id="vizCanvas" aria-label="Audio visualization canvas" role="img"></canvas>
+          <div class="viz-overlay">
+            <span class="small">Live audio</span>
+            <button class="icon-btn sm" type="button" id="vizFullscreen" title="Full screen" aria-label="Full screen visualization"><span class="ico-wrap" data-icon="fullscreen"></span></button>
+          </div>
+        </div>
+        <p class="viz-note" id="vizNote" hidden></p>
+        <div class="row wrap" style="gap:10px;margin-top:14px" id="vizModes"></div>
+        <div class="grid grid-3" style="margin-top:16px">
+          <div class="card">
+            <div class="label">Sensitivity</div>
+            <input type="range" id="vizSens" min="0.3" max="3" step="0.05" value="1" aria-label="Visualizer sensitivity">
+          </div>
+          <div class="card">
+            <div class="label">Colours</div>
+            <div class="row" style="gap:10px">
+              <input type="color" id="vizColorA" value="#8b7cff" aria-label="Primary visualizer colour">
+              <input type="color" id="vizColorB" value="#48c6ef" aria-label="Secondary visualizer colour">
+            </div>
+          </div>
+          <div class="card">
+            <div class="label">Background</div>
+            <select class="select" id="vizBg" aria-label="Visualizer background">
+              <option value="solid">Solid dark</option>
+              <option value="gradient">Gradient</option>
+              <option value="transparent">Transparent</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= EQUALIZER ================= -->
+      <section class="view" id="view-equalizer" aria-labelledby="eqTitle">
+        <div class="view-head">
+          <h2 id="eqTitle">Equalizer</h2>
+          <p>A real Web Audio equalizer with 5, 10 or 15 bands. It applies to local files and CORS-enabled links.</p>
+        </div>
+        <div class="card">
+          <div class="row-between wrap" style="gap:10px">
+            <div class="seg" id="eqBandCount" role="group" aria-label="Band count">
+              <button type="button" data-count="5">5 band</button>
+              <button type="button" data-count="10" class="active">10 band</button>
+              <button type="button" data-count="15">15 band</button>
+            </div>
+            <div class="row" style="gap:10px">
+              <span class="small muted">Equalizer</span>
+              <button class="switch" type="button" role="switch" id="eqEnable" aria-checked="false" aria-label="Enable equalizer"></button>
+            </div>
+          </div>
+          <div class="eq-bands" id="eqBands"></div>
+          <div class="notice info" id="eqCorsNote" hidden style="margin-bottom:14px">
+            <span class="ico-wrap" data-icon="alert"></span>
+            <div><strong>This source cannot be processed</strong><span>The audio host does not send CORS headers, so the equalizer is bypassed for it. Local files always work.</span></div>
+          </div>
+          <div class="eq-preset-list" id="eqPresets" style="margin-bottom:16px"></div>
+          <div class="grid grid-3">
+            <div>
+              <div class="label">Preamp</div>
+              <input type="range" id="eqPreamp" min="-12" max="12" step="0.5" value="0" aria-label="Preamp">
+            </div>
+            <div>
+              <div class="label">Balance</div>
+              <input type="range" id="eqBalance" min="-1" max="1" step="0.05" value="0" aria-label="Stereo balance">
+            </div>
+            <div>
+              <div class="label">Mono</div>
+              <button class="switch" type="button" role="switch" id="eqMono" aria-checked="false" aria-label="Mono output"></button>
+            </div>
+          </div>
+          <div class="row wrap" style="gap:8px;margin-top:16px">
+            <button class="btn btn-sm" type="button" id="eqSavePreset">Save preset</button>
+            <button class="btn btn-sm" type="button" id="eqDeletePreset">Delete preset</button>
+            <button class="btn btn-sm btn-ghost" type="button" id="eqReset">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SETTINGS ================= -->
+      <section class="view" id="view-settings" aria-labelledby="setTitle">
+        <div class="view-head">
+          <h2 id="setTitle">Settings</h2>
+          <p>Preferences are stored in this browser only.</p>
+        </div>
+        <div id="settingsBody"></div>
+      </section>
+
+      <footer class="site-footer" style="margin-top:28px;border-radius:18px 18px 0 0">
+        <div class="page-wrap" style="width:100%">
+          <div class="cols">
+            <div>
+              <div class="row" style="gap:10px;margin-bottom:8px">
+                <img src="assets/icons/icon-96.png" alt="" width="28" height="28" style="border-radius:8px">
+                <strong style="color:var(--text)">WavePlay</strong>
+              </div>
+              <p class="small" style="color:var(--muted-2);margin:0">Your music. Your browser. Your control.<br>Free online audio player — nothing leaves your device.</p>
+            </div>
+            <div><h4>Player</h4><a href="#/home">Audio URL player</a><a href="#/library">Local library</a><a href="#/equalizer">Equalizer</a><a href="#/visualizer">Visualizer</a></div>
+            <div><h4>Tools</h4><a href="tools/">Audio tools</a><a href="embed-generator/">Embed generator</a><a href="mp3-player/">MP3 player</a><a href="audio-url-player/">Audio URL player</a></div>
+            <div><h4>Company</h4><a href="help/">Help centre</a><a href="support/">Support</a><a href="privacy/">Privacy</a><a href="terms/">Terms</a></div>
+          </div>
+          <div class="fine">
+            <span>© <span id="year">2026</span> WavePlay. Built by <a href="https://github.com/process-killed" rel="noopener" target="_blank" style="display:inline">process-killed</a>.</span>
+            <span>Version 1.0.0 · build 2026-12-17</span>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <aside class="queue-panel" id="queuePanel" aria-label="Play queue">
+    <div class="queue-head">
+      <h2>Queue</h2>
+      <div class="row" style="gap:2px">
+        <button class="icon-btn sm" type="button" id="queueSave" title="Save queue as playlist" aria-label="Save queue as playlist"><span class="ico-wrap" data-icon="download"></span></button>
+        <button class="icon-btn sm" type="button" id="queueClear" title="Clear queue" aria-label="Clear queue"><span class="ico-wrap" data-icon="trash"></span></button>
+      </div>
+    </div>
+    <div class="queue-list" id="queueList"></div>
+  </aside>
+</div>
+
+<!-- ================= PLAYER BAR ================= -->
+<div class="playerbar" id="playerbar" role="region" aria-label="Audio player">
+  <div class="pb-mini-line" aria-hidden="true"><i data-bind="progressline"></i></div>
+  <div class="pb-track">
+    <div class="pb-art" data-bind="art"></div>
+    <div class="pb-info">
+      <div class="pb-title" data-bind="title">Nothing playing</div>
+      <div class="pb-sub" data-bind="sub">Add a file or paste an audio link</div>
+    </div>
+    <button class="icon-btn sm" type="button" data-action="fav" data-bind="fav" aria-label="Toggle favourite" title="Favourite"></button>
+  </div>
+  <div class="pb-center">
+    <div class="pb-controls">
+      <button class="icon-btn sm" type="button" data-action="shuffle" data-bind="shuffle" title="Shuffle (S)" aria-label="Shuffle"><span class="ico-wrap" data-icon="shuffle"></span></button>
+      <button class="icon-btn sm" type="button" data-action="seek-back" title="Back 5 seconds (←)" aria-label="Back 5 seconds"><span class="ico-wrap" data-icon="back5"></span></button>
+      <button class="icon-btn" type="button" data-action="prev" title="Previous (P)" aria-label="Previous track"><span class="ico-wrap" data-icon="prev"></span></button>
+      <button class="pb-play" type="button" data-action="play" data-bind="play" aria-label="Play"><span class="ico-wrap" data-icon="play"></span></button>
+      <button class="icon-btn" type="button" data-action="next" title="Next (N)" aria-label="Next track"><span class="ico-wrap" data-icon="next"></span></button>
+      <button class="icon-btn sm" type="button" data-action="seek-fwd" title="Forward 10 seconds (→)" aria-label="Forward 10 seconds"><span class="ico-wrap" data-icon="forward5"></span></button>
+      <button class="icon-btn sm" type="button" data-action="repeat" data-bind="repeat" title="Repeat (L)" aria-label="Repeat mode"><span class="ico-wrap" data-icon="repeat"></span></button>
+    </div>
+    <div class="pb-progress">
+      <span class="pb-time" data-bind="cur">0:00</span>
+      <input class="pb-seek" type="range" min="0" max="1000" value="0" step="1" data-bind="seek" aria-label="Seek">
+      <span class="pb-time" data-bind="dur">--:--</span>
+    </div>
+  </div>
+  <div class="pb-right">
+    <button class="speed-btn" type="button" data-action="speed" data-bind="speed" title="Playback speed">1×</button>
+    <button class="icon-btn sm" type="button" data-action="ab" data-bind="ab" title="A–B repeat">A–B</button>
+    <button class="icon-btn sm" type="button" data-action="sleep" title="Sleep timer" aria-label="Sleep timer"><span class="ico-wrap" data-icon="timer"></span></button>
+    <div class="volume-wrap">
+      <button class="icon-btn sm" type="button" data-action="mute" data-bind="mute" title="Mute (M)" aria-label="Mute"><span class="ico-wrap" data-icon="volume"></span></button>
+      <input type="range" min="0" max="100" value="85" data-bind="volume" aria-label="Volume">
+    </div>
+    <button class="pb-play pb-mobile-play" type="button" data-action="play" data-bind="play" aria-label="Play"><span class="ico-wrap" data-icon="play"></span></button>
+    <button class="icon-btn sm pb-desktop-only" type="button" data-action="expand" title="Full player (F)" aria-label="Open full player"><span class="ico-wrap" data-icon="chev-up"></span></button>
+  </div>
+</div>
+
+<!-- ================= MOBILE NAV ================= -->
+<nav class="mobilenav" aria-label="Mobile navigation">
+  <button type="button" data-view="home" class="active"><span class="ico-wrap" data-icon="home"></span><span>Home</span></button>
+  <button type="button" data-view="library"><span class="ico-wrap" data-icon="music"></span><span>Library</span></button>
+  <button type="button" data-view="playlists"><span class="ico-wrap" data-icon="list"></span><span>Playlists</span></button>
+  <button type="button" data-view="visualizer"><span class="ico-wrap" data-icon="activity"></span><span>Visual</span></button>
+  <button type="button" data-view="settings"><span class="ico-wrap" data-icon="settings"></span><span>Settings</span></button>
+</nav>
+
+<!-- ================= FULL PLAYER ================= -->
+<div class="fullplayer" id="fullplayer" aria-hidden="true" role="dialog" aria-label="Now playing">
+  <div class="fp-head">
+    <button class="icon-btn" type="button" data-action="collapse" aria-label="Close full player"><span class="ico-wrap" data-icon="chev-down"></span></button>
+    <span class="small muted">Now playing</span>
+    <button class="icon-btn" type="button" data-action="fullscreen" aria-label="Full screen"><span class="ico-wrap" data-icon="fullscreen"></span></button>
+  </div>
+  <div class="fp-art" data-bind="art"></div>
+  <div class="fp-info">
+    <div class="fp-title" data-bind="title">Nothing playing</div>
+    <div class="fp-sub" data-bind="sub">Paste a link or add a file</div>
+  </div>
+  <div class="fp-body">
+    <div class="pb-progress">
+      <span class="pb-time" data-bind="cur">0:00</span>
+      <input class="pb-seek" type="range" min="0" max="1000" value="0" step="1" data-bind="seek" aria-label="Seek">
+      <span class="pb-time" data-bind="dur">--:--</span>
+    </div>
+    <div class="fp-controls">
+      <button class="icon-btn" type="button" data-action="shuffle" data-bind="shuffle" aria-label="Shuffle"><span class="ico-wrap" data-icon="shuffle"></span></button>
+      <button class="icon-btn" type="button" data-action="prev" aria-label="Previous"><span class="ico-wrap" data-icon="prev"></span></button>
+      <button class="pb-play" type="button" data-action="play" data-bind="play" aria-label="Play"><span class="ico-wrap" data-icon="play"></span></button>
+      <button class="icon-btn" type="button" data-action="next" aria-label="Next"><span class="ico-wrap" data-icon="next"></span></button>
+      <button class="icon-btn" type="button" data-action="repeat" data-bind="repeat" aria-label="Repeat"><span class="ico-wrap" data-icon="repeat"></span></button>
+    </div>
+    <div class="fp-extra">
+      <button class="icon-btn" type="button" data-action="fav" data-bind="fav" aria-label="Favourite"></button>
+      <button class="icon-btn" type="button" data-action="seek-back" aria-label="Back 5 seconds"><span class="ico-wrap" data-icon="back5"></span></button>
+      <button class="icon-btn" type="button" data-action="seek-fwd" aria-label="Forward 10 seconds"><span class="ico-wrap" data-icon="forward5"></span></button>
+      <button class="speed-btn" type="button" data-action="speed" data-bind="speed">1×</button>
+      <button class="icon-btn" type="button" data-action="sleep" aria-label="Sleep timer"><span class="ico-wrap" data-icon="timer"></span></button>
+    </div>
+    <div class="fp-volume">
+      <button class="icon-btn" type="button" data-action="mute" data-bind="mute" aria-label="Mute"><span class="ico-wrap" data-icon="volume"></span></button>
+      <input type="range" min="0" max="100" value="85" data-bind="volume" aria-label="Volume">
+    </div>
+    <div class="fp-tabs">
+      <button class="btn btn-sm btn-ghost" type="button" data-action="ab" data-bind="ab">A–B</button>
+      <a class="btn btn-sm btn-ghost" href="embed-generator/">Embed</a>
+      <a class="btn btn-sm btn-ghost" href="tools/">Tools</a>
+    </div>
+  </div>
+</div>
+
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<input type="file" id="fileInput" accept="audio/*,.mp3,.wav,.ogg,.oga,.opus,.flac,.m4a,.aac,.weba,.webm" multiple hidden>
+<input type="file" id="folderInput" accept="audio/*" multiple webkitdirectory directory hidden>
+
+<noscript>
+  <div style="padding:24px;max-width:640px;margin:0 auto">
+    <h2>WavePlay needs JavaScript</h2>
+    <p>WavePlay is a browser-based audio player. Enable JavaScript to play audio links, build playlists and use the equalizer. You can still read the <a href="help/">help centre</a> and <a href="privacy/">privacy policy</a>.</p>
+  </div>
+</noscript>
+
+<script type="module" src="src/app.js?v=1.0.0"></script>
+</body>
+</html>
