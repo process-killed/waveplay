@@ -11,11 +11,18 @@ function toastRoot() {
   return root;
 }
 
+const MAX_TOASTS = 3;
+
 export function toast(message, { type = "info", timeout = 4200, action = null } = {}) {
   injectSprite();
   const root = toastRoot();
+  // collapse duplicates instead of stacking the same message
+  for (const existing of Array.from(root.children)) {
+    if (existing.dataset.msg === message) existing.remove();
+  }
+  while (root.children.length >= MAX_TOASTS) root.firstElementChild.remove();
   const ico = type === "error" ? "alert" : type === "ok" ? "check" : "info";
-  const node = el("div", { class: `toast ${type}`, role: "status" },
+  const node = el("div", { class: `toast ${type}`, role: "status", "data-msg": message },
     el("span", { html: icon(ico) }),
     el("span", { class: "grow", text: message }),
   );

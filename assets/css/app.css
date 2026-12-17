@@ -1182,3 +1182,42 @@ body.is-playing .fp-art { box-shadow: 0 30px 80px -40px color-mix(in srgb, var(-
 @media (max-width: 760px) {
   .main-col .site-footer { margin: 24px 12px 0; padding: 16px 14px 12px; border-radius: 14px 14px 0 0; }
 }
+
+/* ---- format support matrix ---- */
+.fmt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 6px 14px;
+  margin-top: 6px;
+}
+.fmt-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  font-size: 0.84rem;
+}
+.fmt-dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+.fmt-row.ok .fmt-dot { background: var(--ok); box-shadow: 0 0 8px color-mix(in srgb, var(--ok) 60%, transparent); }
+.fmt-row.no .fmt-dot { background: var(--danger); }
+.fmt-row.no { opacity: 0.72; }
+.fmt-label { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fmt-state { font-size: 0.72rem; color: var(--muted-2); white-space: nowrap; }
+.fmt-row.ok .fmt-state { color: var(--ok); }
+.fmt-badge { margin-top: 3px; font-size: 0.66rem; padding: 1px 7px; }
+
+/* library toolbar: single row on desktop (inputs must not claim 100% width) */
+#libToolbar #libSearch { flex: 1 1 200px; width: auto; max-width: 260px; }
+#libToolbar #libSort { flex: 0 0 168px; width: auto; }
+#libToolbar .grow { flex: 1 1 auto; }
+#libToolbar #libClear { flex: 0 0 auto; }
+@media (max-width: 900px) {
+  #libToolbar #libSearch { flex: 1 1 100%; max-width: none; width: 100%; }
+  #libToolbar #libSort { flex: 1 1 62%; width: auto; }
+}
+
+/* unsupported-format badge sits on the subtitle line */
+.track-sub .fmt-badge { margin-left: 8px; vertical-align: middle; }

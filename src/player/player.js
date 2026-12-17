@@ -155,6 +155,19 @@ class Player extends EventTarget {
     });
     if (!ok) {
       this.loading = false;
+      const t = this.current || {};
+      const fmt = t.format || (t.formatExt ? t.formatExt.toUpperCase() : "");
+      if (t.supported === false || (fmt && /WMA|AMR|3GP|CAF/i.test(fmt))) {
+        // Format we already know this browser cannot decode: say so precisely.
+        this.lastError = {
+          code: "format",
+          title: `${fmt || "This format"} cannot be played in this browser`,
+          hint: `Browsers decode a fixed set of codecs. ${/M4A|AAC/i.test(fmt) ? "Chrome, Edge and Safari" : "Chrome or Edge"} play ${fmt || "this format"}; you can also convert the file to MP3 or WAV in Audio tools → Format conversion.`,
+          format: fmt,
+        };
+        this.emit("error", this.lastError);
+        return false;
+      }
       if (!this.lastError) {
         this.lastError = {
           code: "load",

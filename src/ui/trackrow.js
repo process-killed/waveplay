@@ -33,11 +33,19 @@ export function trackRow(track, { index = 0, playlistId = null, showIndex = true
 
   row.append(el("div", { class: "track-art", html: artMarkup(track) }));
 
-  const sub = [track.artist, track.album].filter(Boolean).join(" · ") || (track.source === "url" ? prettyHost(track.url) : "Local file");
-  row.append(el("div", { class: "track-meta" },
-    el("div", { class: "track-title", text: track.title }),
+  const sub = [track.artist, track.album].filter(Boolean).join(" · ")
+    || (track.source === "url" ? prettyHost(track.url) : "Local file");
+  const meta = el("div", { class: "track-meta" },
+    el("div", { class: "track-title" }, track.title),
     el("div", { class: "track-sub", text: sub }),
-  ));
+  );
+  if (track.supported === false) {
+    const subRow = meta.querySelector(".track-sub");
+    if (subRow) {
+      subRow.append(el("span", { class: "badge badge-warn fmt-badge", text: `${track.format || "Unsupported"} — can't play here` }));
+    }
+  }
+  row.append(meta);
 
   row.append(el("div", { class: "track-dur mono", text: track.duration ? fmtTime(track.duration) : "--:--" }));
 

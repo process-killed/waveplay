@@ -19,7 +19,9 @@ const state = {
 
 /* ------------------------------ shared helpers ------------------------------ */
 
-function filePicker(onPick, { accept = "audio/*", label = "Choose an audio file" } = {}) {
+const AUDIO_ACCEPT = "audio/*,.mp3,.m4a,.m4b,.aac,.wav,.ogg,.oga,.opus,.flac,.weba,.webm,.mp4,.aif,.aiff,.wma,.amr,.3gp,.caf,.mka";
+
+function filePicker(onPick, { accept = AUDIO_ACCEPT, label = "Choose an audio file" } = {}) {
   const input = el("input", { type: "file", accept, hidden: true });
   const zone = el("div", { class: "drop-file", role: "button", tabindex: "0" },
     el("span", { html: icon("upload", "ico-lg") }),

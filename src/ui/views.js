@@ -5,6 +5,7 @@ import { library, libraryEvents } from "../library/library.js";
 import { player } from "../player/player.js";
 import { openAudioUrl } from "../url/openurl.js";
 import { sampleAudio } from "../core/paths.js";
+import { browserReport } from "../audio/support.js";
 import { icon } from "./icons.js";
 import { toast, confirmDialog, promptDialog, modal, errorPanel } from "./feedback.js";
 import { trackRow, setCurrentList, openTrackMenu, playFromList } from "./trackrow.js";
@@ -25,10 +26,44 @@ export async function importFiles(files, { playlistId = null } = {}) {
     },
   });
   t.close();
+
+  const unsupported = res.added.filter((x) => x.supported === false);
   if (res.added.length) {
     toast(`Added ${res.added.length} track${res.added.length === 1 ? "" : "s"} to your library`, { type: "ok" });
   }
-  if (res.skipped) toast(`${res.skipped} file(s) skipped — not an audio file`, { type: "info" });
+  if (unsupported.length) {
+    const labels = [...new Set(unsupported.map((x) => x.format || "this format"))].join(", ");
+    toast(`${unsupported.length} track(s) may not play here — this browser cannot decode ${labels}`, {
+      type: "info", timeout: 9000,
+      action: { label: "Details", onClick: () => showFormatHelp(labels) },
+    });
+  }
+  if (res.rejected && res.rejected.length) {
+    const names = res.rejected.slice(0, 3).map((r) => `${r.name} (${r.reason})`).join(", ");
+    toast(`Skipped ${res.rejected.length} file(s): ${names}${res.rejected.length > 3 ? "…" : ""}`, { type: "error", timeout: 9000 });
+  }
+}
+
+export function showFormatHelp(label = "") {
+  const rows = browserReport();
+  modal({
+    title: "Format support in this browser",
+    wide: true,
+    body: el("div", { class: "stack" },
+      el("p", { class: "small muted", text: label
+        ? `This browser reported that it cannot decode ${label}. Browsers decode a fixed list of codecs — that list is below.`
+        : "Browsers decode a fixed list of codecs. WavePlay reports exactly what this one can play." }),
+      el("div", { class: "fmt-grid" },
+        ...rows.map((r) => el("div", { class: `fmt-row ${r.supported ? "ok" : "no"}` },
+          el("span", { class: "fmt-dot" }),
+          el("span", { class: "fmt-label", text: r.label }),
+          el("span", { class: "fmt-state", text: r.supported ? (r.level === "probably" ? "Supported" : "Maybe") : "Not supported" }),
+        )),
+      ),
+      el("p", { class: "hint", text: "Tip: MP3 and WAV play everywhere. For a format this browser refuses, convert it in Audio tools → Format conversion (works when the browser can decode it) or open the file in Chrome, Edge or Safari." }),
+    ),
+    actions: [{ label: "Close", kind: "primary" }],
+  });
 }
 
 export async function importM3uFile(file) {

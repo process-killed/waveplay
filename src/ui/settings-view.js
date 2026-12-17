@@ -9,6 +9,7 @@ import { icon } from "./icons.js";
 import { toast, confirmDialog, modal } from "./feedback.js";
 import { fmtBytes, fmtTime } from "../core/format.js";
 import { BUILD } from "../core/build.js";
+import { browserReport } from "../audio/support.js";
 
 const ACCENTS = ["#8b7cff", "#48c6ef", "#ff7a90", "#3ddc97", "#ffb84d", "#c084fc", "#5b8def"];
 
@@ -234,6 +235,20 @@ export async function renderSettings() {
         toast("Settings reset", { type: "ok" });
       },
     }, "Reset")),
+  ));
+
+  /* ---- format support ---- */
+  const formats = browserReport();
+  host.append(section("Format support in this browser",
+    el("p", { class: "small muted", style: { marginTop: "-6px" } },
+      "Browsers decode a fixed set of codecs. This list is what your browser reports right now — not a promise."),
+    el("div", { class: "fmt-grid" },
+      ...formats.map((f) => el("div", { class: `fmt-row ${f.supported ? "ok" : "no"}` },
+        el("span", { class: "fmt-dot" }),
+        el("span", { class: "fmt-label", text: f.label }),
+        el("span", { class: "fmt-state", text: f.supported ? (f.level === "probably" ? "Supported" : "Maybe") : "Not supported" }),
+      )),
+    ),
   ));
 
   /* ---- shortcuts + about ---- */

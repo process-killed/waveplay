@@ -1,6 +1,7 @@
 // WavePlay — local audio library, playlists, history and object-URL lifecycle.
 import * as db from "./db.js";
 import { tagsFromBlob, mediaDuration } from "../audio/metadata.js";
+import { classifyFile } from "../audio/support.js";
 import { uid, clamp } from "../core/dom.js";
 import { settings } from "../core/settings.js";
 import { fmtTime } from "../core/format.js";
@@ -71,30 +72,41 @@ export const library = {
       .slice(0, limit);
   },
 
-  /** Import local files. onProgress(done, total, name) */
+  /** Import local files. onProgress(done, total, name); returns { added, skipped, rejected } */
   async addFiles(files, { onProgress, playlistId } = {}) {
-    const list = Array.from(files).filter((f) => f && (f.type.startsWith("audio") || /\.(mp3|wav|ogg|oga|opus|flac|m4a|aac|weba|webm|mp4|aiff?)$/i.test(f.name)));
-    const skipped = Array.from(files).length - list.length;
+    const all = Array.from(files || []).filter(Boolean);
     const added = [];
+    const rejected = [];
     let done = 0;
-    for (const file of list) {
+    for (const file of all) {
+      let kind;
       try {
-        const track = await this._trackFromFile(file);
-        added.push(track);
-        emit("track-added", track);
+        kind = await classifyFile(file);
       } catch (err) {
-        emit("import-error", { file: file.name, message: err.message });
+        kind = { ok: false, reason: err.message || "could not read the file" };
+      }
+      if (!kind.ok) {
+        rejected.push({ name: file.name || "(unnamed)", reason: kind.reason || "unsupported" });
+      } else {
+        try {
+          const track = await this._trackFromFile(file, kind);
+          added.push(track);
+          emit("track-added", track);
+        } catch (err) {
+          emit("import-error", { file: file.name, message: err.message });
+          rejected.push({ name: file.name || "(unnamed)", reason: err.message });
+        }
       }
       done++;
-      onProgress && onProgress(done, list.length, file.name);
+      onProgress && onProgress(done, all.length, file.name || "");
       if (done % 3 === 0) await new Promise((r) => setTimeout(r, 0));
     }
     if (playlistId && added.length) await this.addToPlaylist(playlistId, added.map((t) => t.id));
-    emit("library-changed", { added: added.length, skipped });
-    return { added, skipped };
+    emit("library-changed", { added: added.length, skipped: rejected.length });
+    return { added, skipped: rejected.length, rejected };
   },
 
-  async _trackFromFile(file) {
+  async _trackFromFile(file, kind = {}) {
     const objectUrl = URL.createObjectURL(file);
     let tags = {};
     try { tags = (await tagsFromBlob(file)) || {}; } catch { tags = {}; }
@@ -115,7 +127,7 @@ export const library = {
       year: tags.year || "",
       duration: Number(duration) || 0,
       size: file.size,
-      mime: file.type || "",
+      mime: file.type || kind.mime || "",
       fileName: file.name,
       addedAt: Date.now(),
       lastPlayedAt: 0,
@@ -123,6 +135,9 @@ export const library = {
       fav: false,
       artBlob: tags.picture ? tags.picture.blob : null,
       artMime: tags.picture ? tags.picture.mime : "",
+      format: kind.label || "",
+      formatExt: kind.ext || "",
+      supported: kind.supported !== false,
       blob: null,
       hasBlob: false,
     };
