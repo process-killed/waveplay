@@ -147,7 +147,12 @@ class Player extends EventTarget {
       if (saved > 3 && (!track.duration || saved < track.duration - 5)) startAt = saved;
     }
 
-    const ok = await engine.load({ src: resolved.src, corsOk: resolved.corsOk, startAt, autoplay: opts.autoplay !== false, rate: settings.rate });
+    const ok = await engine.load({
+      src: resolved.src,
+      corsOk: resolved.corsOk === false ? "auto" : true,
+      startAt,
+      autoplay: opts.autoplay !== false,
+    });
     if (!ok) {
       this.loading = false;
       if (!this.lastError) {
@@ -162,7 +167,8 @@ class Player extends EventTarget {
     }
     engine.setVolume(settings.muted ? 0 : settings.volume);
     engine.setMuted(settings.muted);
-    this._applyEq();
+    engine.setRate(settings.rate);
+    await this.applyProcessing();
     if (settings.crossfade > 0 && !opts.noFadeIn) {
       engine.el.volume = 0;
       engine.fadeTo(settings.volume, Math.min(settings.crossfade, 1.2));
@@ -247,6 +253,7 @@ class Player extends EventTarget {
   seekBy(d) { return engine.seekBy(d); }
   get currentTime() { return engine.currentTime; }
   get duration() { return engine.duration || (this.current && this.current.duration) || 0; }
+  get isLive() { return engine.isLive; }
 
   setVolume(v) {
     const vol = clamp(Number(v) || 0, 0, 1);
@@ -355,7 +362,7 @@ class Player extends EventTarget {
   }
 
   _savePosition(force = false) {
-    if (!this.current || !settings.resumePositions) return;
+    if (!this.current || !settings.resumePositions || engine.isLive) return;
     const t = engine.currentTime;
     if (!Number.isFinite(t) || t < 3) return;
     library.savePosition(this.current.id, t).catch(() => {});
@@ -363,31 +370,54 @@ class Player extends EventTarget {
 
   /* ------------------------------ equalizer ------------------------------ */
 
-  _applyEq() {
-    if (!settings.eqEnabled) return;
-    engine.ensureGraph().then((ok) => {
-      if (!ok) { this.emit("fx-unavailable"); return; }
-      const bands = settings.eqBands || [];
-      engine.setEqBandCount(settings.eqBandCount || 10);
-      engine.setEq(bands, settings.preamp || 0, false);
-      engine.setBalance(settings.balance || 0);
-      engine.setMono(!!settings.mono);
-      this.emit("eq-applied");
-    });
-  }
-
-  async applyEqNow() {
+  /** Apply EQ + 3D/8D spatial state to the live graph (idempotent). */
+  async applyProcessing() {
+    const needsGraph = settings.eqEnabled || settings.spatialEnabled;
+    if (!needsGraph) {
+      if (engine.hasFxGraph) engine.setEq([], 0, true);
+      this.emit("processing", { eq: false, spatial: false, canUseFx: engine.canUseFx });
+      return true;
+    }
+    const ok = await engine.ensureGraph();
+    if (!ok) {
+      this.emit("fx-unavailable", { mode: engine.mode });
+      this.emit("processing", { eq: false, spatial: false, canUseFx: false });
+      return false;
+    }
     if (settings.eqEnabled) {
-      const ok = await engine.ensureGraph();
-      if (!ok) { this.emit("fx-unavailable"); return false; }
       engine.setEqBandCount(settings.eqBandCount || 10);
       engine.setEq(settings.eqBands || [], settings.preamp || 0, false);
-    } else if (engine.hasFxGraph) {
+    } else {
       engine.setEq([], 0, true);
     }
     engine.setBalance(settings.balance || 0);
     engine.setMono(!!settings.mono);
+    if (engine.spatial) {
+      engine.setSpatial({
+        enabled: !!settings.spatialEnabled,
+        preset: settings.spatialPreset,
+        speed: settings.spatialSpeed,
+        radius: settings.spatialRadius,
+        height: settings.spatialHeight,
+        wet: settings.spatialWet,
+      });
+    }
+    this.emit("processing", {
+      eq: settings.eqEnabled, spatial: settings.spatialEnabled, canUseFx: true,
+    });
     return true;
+  }
+
+  applyEqNow() { return this.applyProcessing(); }
+
+  async applySpatialNow() { return this.applyProcessing(); }
+
+  /** Audible preview so EQ / 3D changes can be heard even with no track. */
+  async previewProcessing() {
+    const ok = await engine.ensureGraph();
+    if (!ok) { this.emit("fx-unavailable", { mode: engine.mode }); return false; }
+    await this.applyProcessing();
+    return engine.playTestTone({ seconds: 6 });
   }
 
   /* ------------------------------ media session ------------------------------ */

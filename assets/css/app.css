@@ -726,3 +726,151 @@ kbd {
 @media print {
   .sidebar, .topbar, .playerbar, .mobilenav, #toasts, .queue-panel { display: none !important; }
 }
+
+/* ================= WavePlay 1.1 — visual upgrade ================= */
+
+/* nav: animated active rail */
+.nav-item { position: relative; }
+.nav-item::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 50%;
+  width: 3px;
+  height: 0;
+  border-radius: 3px;
+  background: linear-gradient(var(--accent), var(--accent-2));
+  transform: translateY(-50%);
+  transition: height 0.2s var(--ease);
+}
+.nav-item.active::before, .nav-item[aria-current="page"]::before { height: 22px; }
+
+/* hero: living gradient + grain */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: -40% -10% auto auto;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 26%, transparent), transparent 65%);
+  filter: blur(10px);
+  animation: hero-float 14s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes hero-float {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-40px, 30px, 0) scale(1.12); }
+}
+.hero h1 {
+  background: linear-gradient(92deg, var(--text) 30%, color-mix(in srgb, var(--accent) 70%, var(--text)) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* section heading rail */
+.section-head h2 { position: relative; padding-left: 12px; }
+.section-head h2::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 50%;
+  width: 3px; height: 1em;
+  transform: translateY(-50%);
+  border-radius: 3px;
+  background: linear-gradient(var(--accent), var(--accent-2));
+}
+
+/* cards lift a little more */
+.card { transition: border-color 0.18s var(--ease), transform 0.18s var(--ease), box-shadow 0.18s var(--ease); }
+.card:hover { border-color: var(--line-strong); }
+.quick-card { position: relative; overflow: hidden; }
+.quick-card::after {
+  content: "";
+  position: absolute;
+  inset: auto -30% -60% auto;
+  width: 140px; height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.2s var(--ease);
+}
+.quick-card:hover::after { opacity: 1; }
+
+/* player bar: artwork glow while playing */
+.pb-art { transition: box-shadow 0.4s var(--ease), transform 0.3s var(--ease); }
+body.is-playing .pb-art {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent), 0 8px 24px -10px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+body.is-playing .pb-title { color: color-mix(in srgb, var(--text) 92%, var(--accent)); }
+.pb-play { box-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.7); }
+.pb-play[data-state="playing"] { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent), 0 10px 26px -12px color-mix(in srgb, var(--accent) 85%, transparent); }
+
+/* seek bar: bigger touch target + drag feedback */
+.pb-seek { height: 26px; }
+.pb-seek::-webkit-slider-runnable-track { height: 4px; transition: height 0.12s var(--ease); }
+.pb-seek:hover::-webkit-slider-runnable-track, .pb-seek.seeking::-webkit-slider-runnable-track { height: 6px; }
+.pb-seek::-webkit-slider-thumb { width: 0; height: 0; margin-top: -1px; opacity: 0; transition: width 0.12s, height 0.12s, opacity 0.12s; }
+.pb-seek:hover::-webkit-slider-thumb, .pb-seek:focus-visible::-webkit-slider-thumb, .pb-seek.seeking::-webkit-slider-thumb {
+  width: 14px; height: 14px; opacity: 1; margin-top: -4px;
+}
+.pb-seek::-moz-range-thumb { width: 0; height: 0; opacity: 0; }
+.pb-seek:hover::-moz-range-thumb, .pb-seek.seeking::-moz-range-thumb { width: 14px; height: 14px; opacity: 1; }
+.pb-seek:disabled { opacity: 0.5; cursor: default; }
+
+/* full player: gradient wash + glow */
+.fullplayer {
+  background:
+    radial-gradient(80% 55% at 50% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+    var(--bg);
+}
+.fp-art { transition: box-shadow 0.4s var(--ease); }
+body.is-playing .fp-art { box-shadow: 0 30px 80px -40px color-mix(in srgb, var(--accent) 90%, transparent), var(--shadow-lg); }
+.fp-title { background: linear-gradient(92deg, var(--text), color-mix(in srgb, var(--accent) 55%, var(--text))); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* spatial radar */
+.spatial-radar {
+  width: 100%;
+  aspect-ratio: 1;
+  max-height: 300px;
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 45%, rgba(139, 124, 255, 0.1), transparent 70%), var(--bg-3);
+  border: 1px solid var(--line);
+}
+
+/* equalizer band column hover */
+.eq-band { padding: 4px 2px; border-radius: 10px; transition: background 0.15s; }
+.eq-band:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+
+/* mobile queue sheet — makes the queue button usable on phones */
+@media (max-width: 900px) {
+  #app.with-queue .queue-panel {
+    display: flex !important;
+    position: fixed;
+    left: 0; right: 0;
+    bottom: calc(var(--player-h) + 58px + env(safe-area-inset-bottom, 0px));
+    top: auto;
+    height: min(62vh, 520px);
+    z-index: 78;
+    border: 1px solid var(--line-strong);
+    border-radius: 20px 20px 0 0;
+    box-shadow: var(--shadow-lg);
+    animation: sheet-up 0.26s var(--ease);
+    padding-bottom: 14px;
+  }
+  @keyframes sheet-up { from { transform: translateY(24px); opacity: 0; } }
+  #spatialGrid { grid-template-columns: 1fr !important; }
+  .fp-extra .icon-btn, .fp-extra .speed-btn { width: 44px; height: 44px; }
+}
+
+/* light theme tweaks for the new surfaces */
+[data-theme="light"] .hero h1 { background: linear-gradient(92deg, #12151c 40%, #6a5ae0 100%); -webkit-background-clip: text; background-clip: text; }
+[data-theme="light"] .fullplayer { background: radial-gradient(80% 55% at 50% 0%, rgba(139,124,255,0.12), transparent 70%), var(--bg); }
+[data-theme="light"] .spatial-radar { background: radial-gradient(circle at 50% 45%, rgba(139,124,255,0.12), transparent 70%), #fff; }
+
+/* respect performance mode */
+[data-perf="performance"] .hero::after { animation: none; }
+[data-perf="performance"] .quick-card::after { display: none; }
+
+/* rounded focus ring on full-width sliders */
+.pb-seek:focus-visible, .embed-seek:focus-visible { outline-offset: 4px; border-radius: 99px; }

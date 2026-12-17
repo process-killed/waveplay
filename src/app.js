@@ -8,6 +8,7 @@ import { initPlayerUI, syncPlayerUI } from "./ui/playerbar.js";
 import { initHome, initLibrary, initPlaylists } from "./ui/views.js";
 import { initEqualizer } from "./ui/panel-eq.js";
 import { initVisualizer } from "./ui/panel-viz.js";
+import { initSpatial } from "./ui/panel-spatial.js";
 import { initSettings as initSettingsView } from "./ui/settings-view.js";
 import { initOverlays } from "./ui/overlays.js";
 import { initRouter } from "./ui/router.js";
@@ -119,6 +120,7 @@ async function boot() {
   initPlaylists();
   initEqualizer();
   initVisualizer();
+  initSpatial();
   initSettingsView();
   initQueue();
   initOverlays();

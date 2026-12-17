@@ -22,8 +22,8 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
-<link rel="stylesheet" href="../assets/css/base.css?v=1.0.0">
-<link rel="stylesheet" href="../assets/css/pages.css?v=1.0.0">
+<link rel="stylesheet" href="../assets/css/base.css?v=1.1.0">
+<link rel="stylesheet" href="../assets/css/pages.css?v=1.1.0">
 </head>
 <body>
 <header class="site-header">
@@ -48,7 +48,7 @@
   <div class="doc-nav">
     <a href="#url">Play a URL</a><a href="#files">Local files</a><a href="#playlists">Playlists</a>
     <a href="#install">Install</a><a href="#embed">Embeds</a><a href="#errors">Errors</a>
-    <a href="#cors">CORS</a><a href="#equalizer">Equalizer</a><a href="#shortcuts">Shortcuts</a>
+    <a href="#cors">CORS</a><a href="#equalizer">Equalizer</a><a href="#spatial">3D &amp; 8D</a><a href="#seeking">Seeking</a><a href="#shortcuts">Shortcuts</a>
   </div>
 
   <div class="prose">
@@ -111,6 +111,21 @@
     </ol>
     <p>Switching the equalizer off is a true bypass: the audio path is restored untouched. The equalizer needs a CORS-enabled source, so it is unavailable for some remote links — the panel tells you when that is the case.</p>
 
+    <h2 id="seeking">Seeking and skipping</h2>
+    <p>Drag the progress bar in the player to jump anywhere — the audio follows the thumb while you drag, not only when you let go. Click or tap anywhere on the bar to jump straight there.</p>
+    <p>With the bar focused you can also use the keyboard: <kbd>←</kbd> and <kbd>→</kbd> jump 5 seconds, <kbd>PageUp</kbd>/<kbd>PageDown</kbd> jump 30 seconds, and <kbd>Home</kbd>/<kbd>End</kbd> go to the start or the end. The −5s and +10s buttons in the player do the same thing without leaving the page.</p>
+    <p>Live streams have no seekable length: the bar is disabled and the time shows <strong>LIVE</strong> instead of a fake duration.</p>
+
+    <h2 id="spatial">3D and 8D audio</h2>
+    <p>Open <strong>3D / 8D audio</strong> in the sidebar. The player routes your audio through an HRTF spatial panner, so the sound appears to come from a point in space around your head, plus an optional room reverb built from a synthetic impulse response.</p>
+    <ul>
+      <li><strong>8D Orbit</strong> — the source circles your head continuously.</li>
+      <li><strong>3D Wide</strong> — a fixed, wide position beside you.</li>
+      <li><strong>Concert Hall</strong> — distant and wet, with a long tail.</li>
+      <li><strong>Rotation speed, distance, height and room reverb</strong> are all adjustable.</li>
+    </ul>
+    <p>Like the equalizer, 3D audio needs the Web Audio graph, which requires a CORS-enabled source. Local files always work. If a remote host blocks CORS, the panel says so and the <em>Preview effect</em> button plays a test sweep through the panner so you can hear what it does.</p>
+
     <h2 id="shortcuts">Keyboard shortcuts</h2>
     <div class="kbd-guide">
       <div><span>Play / pause</span><kbd>Space</kbd></div>
@@ -121,6 +136,7 @@
       <div><span>Next / previous</span><kbd>N / P</kbd></div>
       <div><span>Loop mode</span><kbd>L</kbd></div>
       <div><span>Shuffle</span><kbd>S</kbd></div>
+      <div><span>Seek ±5 s (bar focused)</span><kbd>← →</kbd></div>
       <div><span>Search</span><kbd>/</kbd></div>
       <div><span>Command palette</span><kbd>Ctrl/⌘ K</kbd></div>
     </div>
@@ -148,11 +164,11 @@
     </div>
     <div class="fine">
       <span>© 2026 WavePlay. Built by <a href="https://github.com/process-killed" rel="noopener" target="_blank" style="display:inline">process-killed</a>.</span>
-      <span>Version 1.0.0 · browser-only audio player</span>
+      <span>Version 1.1.0 · browser-only audio player</span>
     </div>
   </div>
 </footer>
 
-<script type="module" src="../src/pages/static.js?v=1.0.0"></script>
+<script type="module" src="../src/pages/static.js?v=1.1.0"></script>
 </body>
 </html>

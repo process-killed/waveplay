@@ -1,8 +1,8 @@
-// WavePlay — player bar + full-screen player UI (both driven by [data-bind] hooks).
+// WavePlay — player bar + full-screen player (driven by [data-bind] hooks).
 import { $, $$, el } from "../core/dom.js";
 import { fmtTime } from "../core/format.js";
 import { clamp } from "../core/dom.js";
-import { settings } from "../core/settings.js";
+import { settings, updateSettings } from "../core/settings.js";
 import { player, engine } from "../player/player.js";
 import { library, libraryEvents } from "../library/library.js";
 import { icon } from "./icons.js";
@@ -11,8 +11,16 @@ import { modal, toast } from "./feedback.js";
 let seeking = false;
 let lastArtKey = null;
 let posTick = 0;
+const bindCache = new Map();
 
-const bind = (name) => $$(`[data-bind="${name}"]`);
+function bind(name) {
+  let list = bindCache.get(name);
+  if (!list) { list = $$(`[data-bind="${name}"]`); bindCache.set(name, list); }
+  return list;
+}
+
+/** Call after DOM changes that add/remove bound nodes. */
+export function refreshBindings() { bindCache.clear(); }
 
 function setPlayIcons() {
   const paused = engine.paused;
@@ -20,6 +28,7 @@ function setPlayIcons() {
   for (const b of bind("play")) {
     b.innerHTML = markup;
     b.setAttribute("aria-label", paused ? "Play" : "Pause");
+    b.dataset.state = paused ? "paused" : "playing";
   }
 }
 
@@ -32,30 +41,37 @@ function paintArt(track) {
     node.innerHTML = url
       ? `<img src="${url}" alt="${track.album ? `${track.album} cover` : "Track artwork"}" loading="lazy" decoding="async">`
       : icon("music", "ico-lg");
+    node.classList.toggle("has-art", !!url);
   }
+}
+
+function seekTo(fraction) {
+  const dur = player.duration;
+  if (!dur || player.isLive) return;
+  player.seek(fraction * dur);
 }
 
 export function syncPlayerUI() {
   const t = player.current;
   const dur = player.duration;
+  const live = player.isLive && !dur;
   const cur = engine.currentTime;
 
   for (const n of bind("title")) n.textContent = t ? t.title : "Nothing playing";
   for (const n of bind("sub")) n.textContent = t ? (t.artist || (t.source === "url" ? "Audio link" : "Local file")) : "Add a file or paste an audio link";
   paintArt(t);
 
-  for (const n of bind("cur")) n.textContent = fmtTime(cur);
-  for (const n of bind("dur")) n.textContent = dur ? fmtTime(dur) : "--:--";
+  for (const n of bind("cur")) n.textContent = live ? "LIVE" : fmtTime(cur);
+  for (const n of bind("dur")) n.textContent = live ? "" : dur ? fmtTime(dur) : "--:--";
   const pct = dur ? Math.min(100, (cur / dur) * 100) : 0;
   for (const n of bind("seek")) {
     if (!seeking) n.value = String(dur ? Math.round((cur / dur) * 1000) : 0);
     n.style.setProperty("--fill", `${pct}%`);
-    n.setAttribute("aria-valuetext", `${fmtTime(cur)} of ${fmtTime(dur)}`);
+    n.disabled = live || !dur;
+    n.setAttribute("aria-valuetext", live ? "Live stream" : `${fmtTime(cur)} of ${fmtTime(dur)}`);
   }
-  for (const n of bind("progress")) {
-    n.style.setProperty("--fill", `${dur ? (cur / dur) * 100 : 0}%`);
-  }
-  for (const n of bind("progressline")) n.style.width = `${dur ? Math.min(100, (cur / dur) * 100) : 0}%`;
+  for (const n of bind("progress")) n.style.setProperty("--fill", `${pct}%`);
+  for (const n of bind("progressline")) n.style.width = `${pct}%`;
   for (const n of bind("fav")) {
     n.classList.toggle("fav-on", !!(t && t.fav));
     n.setAttribute("aria-pressed", t && t.fav ? "true" : "false");
@@ -84,9 +100,13 @@ export function syncPlayerUI() {
     n.classList.toggle("is-active", a !== null);
   }
   for (const n of bind("queuecount")) n.textContent = String(player.queue.length);
+  for (const n of bind("spatial")) {
+    n.classList.toggle("is-active", !!settings.spatialEnabled);
+    n.setAttribute("aria-pressed", settings.spatialEnabled ? "true" : "false");
+  }
   setPlayIcons();
-  const playing = !engine.paused;
-  document.body.classList.toggle("is-playing", playing);
+  document.body.classList.toggle("is-playing", !engine.paused);
+  document.body.classList.toggle("has-track", !!t);
 }
 
 export function speedDialog() {
@@ -147,7 +167,7 @@ function sleepDialog() {
   modal({ title: "Sleep timer", body });
 }
 
-function handleAction(action, node) {
+function handleAction(action) {
   switch (action) {
     case "play": player.toggle(); break;
     case "next": player.next(); break;
@@ -155,12 +175,20 @@ function handleAction(action, node) {
     case "shuffle": player.setShuffle(); syncPlayerUI(); break;
     case "repeat": player.cycleRepeat(); syncPlayerUI(); break;
     case "fav": {
-      if (!player.current) break;
-      library.toggleFav(player.current.id).then((fav) => {
-        if (player.current) player.current.fav = !!fav;
+      const t = player.current;
+      if (!t) { toast("Nothing is playing yet", { type: "info" }); break; }
+      (async () => {
+        let track = library.getTrack(t.id);
+        if (!track && t.source === "url") {
+          track = await library.addUrlTrack({ url: t.url, title: t.title, artist: t.artist, corsOk: !!t.corsOk });
+          toast("Saved to your library", { type: "ok", timeout: 2000 });
+        }
+        if (!track) { toast("This track is not in your library", { type: "info" }); return; }
+        const fav = await library.toggleFav(track.id);
+        t.fav = !!fav;
         syncPlayerUI();
         toast(fav ? "Added to favourites" : "Removed from favourites", { type: "ok", timeout: 2200 });
-      });
+      })();
       break;
     }
     case "mute": player.toggleMute(); syncPlayerUI(); break;
@@ -176,6 +204,17 @@ function handleAction(action, node) {
       const target = $("#fullplayer");
       if (!document.fullscreenElement) target?.requestFullscreen?.().catch(() => toast("Full screen is not available in this browser", { type: "error" }));
       else document.exitFullscreen?.();
+      break;
+    }
+    case "spatial": {
+      const next = !settings.spatialEnabled;
+      updateSettings({
+        spatialEnabled: next,
+        spatialPreset: next && (!settings.spatialPreset || settings.spatialPreset === "off") ? "8d" : settings.spatialPreset,
+      });
+      player.applyProcessing().then(syncPlayerUI);
+      toast(next ? "3D / 8D audio on" : "3D / 8D audio off", { type: "ok", timeout: 1800 });
+      syncPlayerUI();
       break;
     }
     case "ab": {
@@ -217,33 +256,74 @@ export function initPlayerUI() {
     handleAction(action, node);
   });
 
+  // ---------- seeking: live while dragging, committed on release ----------
+  const seekInputs = () => $$('[data-bind="seek"]');
+  let seekRaf = 0;
+
+  const beginSeek = (input) => { seeking = true; input.classList.add("seeking"); };
+  const liveSeek = (input) => {
+    if (seekRaf) return;
+    seekRaf = requestAnimationFrame(() => {
+      seekRaf = 0;
+      seekTo(Number(input.value) / 1000);
+      for (const n of bind("cur")) n.textContent = fmtTime(player.duration * (Number(input.value) / 1000));
+    });
+  };
+  const endSeek = (input) => {
+    if (!seeking) return;
+    seekTo(Number(input.value) / 1000);
+    seeking = false;
+    input.classList.remove("seeking");
+    syncPlayerUI();
+  };
+
+  document.addEventListener("pointerdown", (ev) => {
+    const input = ev.target instanceof Element ? ev.target.closest('[data-bind="seek"]') : null;
+    if (input) beginSeek(input);
+  });
+  document.addEventListener("touchstart", (ev) => {
+    const input = ev.target instanceof Element ? ev.target.closest('[data-bind="seek"]') : null;
+    if (input) beginSeek(input);
+  }, { passive: true });
   document.addEventListener("input", (ev) => {
     const t = ev.target;
     if (!(t instanceof HTMLInputElement)) return;
     if (t.matches('[data-bind="seek"]')) {
-      seeking = true;
-      const dur = player.duration;
-      if (dur) {
-        const t2 = (Number(t.value) / 1000) * dur;
-        for (const n of bind("cur")) n.textContent = fmtTime(t2);
-      }
+      if (!seeking) beginSeek(t);
+      liveSeek(t);
     } else if (t.matches('[data-bind="volume"]')) {
       player.setVolume(Number(t.value) / 100);
     }
   });
-
   document.addEventListener("change", (ev) => {
     const t = ev.target;
     if (!(t instanceof HTMLInputElement)) return;
-    if (t.matches('[data-bind="seek"]')) {
-      const dur = player.duration;
-      if (dur) player.seek((Number(t.value) / 1000) * dur);
-      seeking = false;
-      syncPlayerUI();
-    }
+    if (t.matches('[data-bind="seek"]')) endSeek(t);
+  });
+  document.addEventListener("pointerup", (ev) => {
+    const input = ev.target instanceof Element ? ev.target.closest('[data-bind="seek"]') : null;
+    if (input) endSeek(input);
+  });
+  document.addEventListener("pointercancel", () => { seeking = false; syncPlayerUI(); });
+  document.addEventListener("touchend", (ev) => {
+    const input = ev.target instanceof Element ? ev.target.closest('[data-bind="seek"]') : null;
+    if (input) endSeek(input);
+  });
+  // keyboard: the slider steps in 0.1% units, so give it real seek keys
+  document.addEventListener("keydown", (ev) => {
+    const input = ev.target instanceof Element ? ev.target.closest('[data-bind="seek"]') : null;
+    if (!input) return;
+    const map = { ArrowRight: 5, ArrowLeft: -5, PageUp: 30, PageDown: -30 };
+    if (ev.key in map) { ev.preventDefault(); player.seekBy(map[ev.key]); syncPlayerUI(); }
+    else if (ev.key === "Home") { ev.preventDefault(); player.seek(0); syncPlayerUI(); }
+    else if (ev.key === "End") { ev.preventDefault(); player.seek(player.duration); syncPlayerUI(); }
   });
 
-  document.addEventListener("pointerup", () => { if (seeking) { seeking = false; syncPlayerUI(); } });
+  // keyboard: commit as soon as the value changes
+  document.addEventListener("keyup", (ev) => {
+    const input = ev.target instanceof Element ? ev.target.closest('[data-bind="seek"]') : null;
+    if (input && /Arrow|Home|End|Page/.test(ev.key)) endSeek(input);
+  });
 
   player.addEventListener("track", syncPlayerUI);
   player.addEventListener("playing-track", syncPlayerUI);
@@ -251,7 +331,7 @@ export function initPlayerUI() {
     syncPlayerUI();
     if (Date.now() - posTick > 1000) { posTick = Date.now(); player.updateMediaPosition(); }
   });
-  for (const type of ["play", "pause", "playing", "loaded", "volume", "rate", "repeat", "shuffle", "queue-changed", "fx-changed", "ab"]) {
+  for (const type of ["play", "pause", "playing", "loaded", "volume", "rate", "repeat", "shuffle", "queue-changed", "fx-changed", "ab", "processing"]) {
     player.addEventListener(type, syncPlayerUI);
   }
   player.addEventListener("error", (e) => {
@@ -269,8 +349,24 @@ export function initPlayerUI() {
     });
   }
 
-  // keyboard-independent refresh after view changes
-  window.addEventListener("resize", () => { if (seeking) seeking = false; });
+  // swipe down on the full player to close (mobile)
+  const fp = $("#fullplayer");
+  if (fp) {
+    let startY = null;
+    fp.addEventListener("touchstart", (ev) => { if (ev.touches.length === 1 && fp.scrollTop <= 0) startY = ev.touches[0].clientY; }, { passive: true });
+    fp.addEventListener("touchmove", (ev) => {
+      if (startY === null) return;
+      const dy = ev.touches[0].clientY - startY;
+      if (dy > 0) fp.style.transform = `translateY(${Math.min(dy, 200)}px)`;
+    }, { passive: true });
+    fp.addEventListener("touchend", (ev) => {
+      if (startY === null) return;
+      const dy = (ev.changedTouches[0] || {}).clientY - startY;
+      fp.style.transform = "";
+      if (dy > 90) closeFullPlayer();
+      startY = null;
+    });
+  }
 
   syncPlayerUI();
 }

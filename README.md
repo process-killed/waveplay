@@ -5,7 +5,7 @@
 WavePlay is a complete, production-ready audio player that runs entirely in the browser. No backend, no accounts, no database, no API keys, no uploads. Local files and direct audio URLs are played, organised, equalised, visualised and embedded — all on the user's device.
 
 - **SEO title:** WavePlay – Free Online Audio Player | Play MP3, Music & Audio Links
-- **Version:** 1.0.0 (build 2026-12-17)
+- **Version:** 1.1.0 (build 2026-12-17)
 - **Stack:** HTML5, modern CSS, vanilla ES modules, Web Audio API, IndexedDB, Service Worker, Web App Manifest
 - **Deployment:** any static host (Cloudflare Pages, GitHub Pages, Netlify, S3, nginx)
 
@@ -18,7 +18,7 @@ WavePlay is a complete, production-ready audio player that runs entirely in the 
 | **URL playback** | Direct MP3 / WAV / OGG / Opus / AAC / M4A / FLAC / WebM / MP4 links, HLS (`.m3u8`) via native support or a lazily loaded hls.js. Validation, format detection, content-type probing, CORS detection, honest error messages, retry, recent-link history. |
 | **Local library** | Multi-file and folder import, drag & drop, ID3v2/ID3v1, MP4, FLAC and Ogg tag reading, embedded artwork, duration, search, sort, favourites, recently played, IndexedDB persistence, object-URL lifecycle management. |
 | **Playlists** | Create, rename, delete, drag-reorder, dedupe, export/import M3U, smart playlists (Favourites, Recently played, All), undo on delete. |
-| **Player** | Play/pause, next/prev, seek, volume, mute, 0.25×–3× speed, loop off/all/one, shuffle, queue editing, A–B repeat, sleep timer, 5 s back / 10 s forward, resume position, fade-in/out crossfade, Media Session (lock screen, headphone keys). |
+| **Player** | Play/pause, next/prev, **live-drag seeking** (audio follows the thumb), keyboard seeking (±5 s, ±30 s, Home/End), volume, mute, 0.25×–3× speed, loop off/all/one, shuffle, queue editing, A–B repeat, sleep timer, 5 s back / 10 s forward, resume position, fade-in/out crossfade, Media Session (lock screen, headphone keys), live-stream detection. |
 | **Equalizer** | 5/10/15-band Web Audio equalizer, 14 presets, preamp, balance, mono, custom preset save/delete, true bypass. |
 | **Visualizer** | Eight canvas modes (bars, spectrum, waveform, circular, oscilloscope, particles, minimal, intensity), colour pickers, sensitivity, backgrounds, fullscreen. Stops when hidden or when the device is in Performance mode. |
 | **Audio tools** | 16 local utilities: file info, metadata viewer, waveform, live visualizer, volume, trim, split, silence detection, speed, fades, WAV conversion, size estimator, duration calculator, ID3 tag writer, A–B comparison, M3U playlist generator. |
@@ -115,7 +115,9 @@ Full instructions: **[DEPLOYMENT.md](DEPLOYMENT.md)**. The short version:
 
 **Two audio elements.** Playback never depends on the Web Audio graph. A CORS-enabled element (`crossOrigin="anonymous"`) feeds the EQ/analyser graph; a plain element handles hosts that send no CORS headers. That is why playback still works when the equalizer and visualizer cannot: the engine switches elements rather than failing.
 
-**Equalizer.** `source → preamp → biquad chain → stereo panner → mono downmix → analyser → destination`. Bypass rebuilds the chain without the filters, so "off" is a true bypass rather than a flat EQ.
+**Equalizer.** `source → preamp → biquad chain → stereo panner → mono downmix → [spatial] → analyser → destination`. Bypass rebuilds the chain without the filters, so "off" is a true bypass rather than a flat EQ.
+
+**Spatial audio (3D / 8D).** A `PannerNode` in HRTF mode orbits the mono-downmixed signal around the listener, with a `ConvolverNode` fed by a synthetic impulse response for the room. Position updates run on a 60 ms timer that stops when playback pauses or the tab is hidden. `Preview effect` plays a six-second sweep through the live chain so the effect can be heard even with no track loaded.
 
 **Metadata.** Hand-written parsers for ID3v2.2/2.3/2.4 (text frames + APIC artwork), ID3v1, MP4/M4A `ilst` atoms (including `covr`), FLAC Vorbis comments + PICTURE blocks, Ogg Opus/Vorbis comments and the WAV `fmt ` chunk. Artwork is kept as a `Blob` and turned into an object URL on demand — never a base64 string in the DOM.
 
@@ -138,6 +140,7 @@ These are browser rules, not missing features:
 - **Encoding.** Browsers can reliably encode only WAV, so the tools export 16-bit PCM WAV. MP3/OGG encoding is deliberately not faked.
 - **Offline.** Only the app shell and locally stored files work offline. Remote links need a connection.
 - **Telegram gate.** Without a backend, membership cannot be verified. The gate is an honest, configurable, user-confirmed step and says so on screen.
+- **EQ and 3D audio need CORS.** The Web Audio graph cannot read a cross-origin stream the server refuses to share. WavePlay tries the CORS element first and falls back to direct playback, then tells you plainly when processing is bypassed — and offers a test sweep so the filters can still be heard.
 
 ---
 
@@ -159,7 +162,7 @@ No accounts, no analytics, no tracking, no uploads, no third-party runtime servi
 | Safari iOS 16+ | ✅ | ✅ (after gesture) | ✅ (Share → Add to Home Screen) | No folder import, no install prompt |
 | Samsung Internet | ✅ | ✅ | ✅ | — |
 
-Tested in this repository's build with headless Chromium: sample playback, URL playback, seek, equalizer graph creation, queue, playlists, settings, `/play`, `/embed`, embed generator, tools (16 panels) and a 360×800 mobile layout with no horizontal overflow.
+Tested in this repository's 1.1.0 build with headless Chromium: equalizer band application (`[7,6,4,2,0,-1,-1,0,0,1]` reaching the live graph), 3D orbit (panner X moving 1.02 → 2.18 while playing), drag-seek to 75% landing at 12.6 s of a 16 s file, click-seek to 25%, the mobile queue sheet, and all seven views. Original coverage: sample playback, URL playback, seek, equalizer graph creation, queue, playlists, settings, `/play`, `/embed`, embed generator, tools (16 panels) and a 360×800 mobile layout with no horizontal overflow.
 
 ---
 

@@ -15,6 +15,13 @@ export const DEFAULTS = {
   shuffle: false,
   repeat: "off", // off | all | one
   eqEnabled: false,
+  eqPreampDb: 0,
+  spatialEnabled: false,
+  spatialPreset: "8d",
+  spatialSpeed: 0.09,
+  spatialRadius: 2.4,
+  spatialHeight: 0,
+  spatialWet: 0.18,
   eqPreset: "flat",
   eqBands: null, // array of gains, filled per band count
   eqBandCount: 10,

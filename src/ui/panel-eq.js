@@ -1,4 +1,5 @@
-// WavePlay — equalizer panel (5/10/15 band, presets, preamp, balance, mono).
+// WavePlay — equalizer panel: 5/10/15 bands, presets, preamp, balance, mono,
+// audible preview and an honest CORS indicator.
 import { $, $$, el } from "../core/dom.js";
 import { settings, setSetting, updateSettings } from "../core/settings.js";
 import { player, engine } from "../player/player.js";
@@ -15,6 +16,30 @@ export function bands() {
     settings.eqBands = gainsForPreset(settings.eqPreset || "flat", count);
   }
   return settings.eqBands;
+}
+
+function statusPill() {
+  const node = $("#eqStatus");
+  if (!node) return;
+  const usable = engine.canUseFx || !player.current;
+  let text = "Ready";
+  let cls = "badge";
+  if (settings.eqEnabled) {
+    if (!usable) { text = "Bypassed for this source"; cls = "badge badge-warn"; }
+    else if (!engine.eqActive) { text = "On — flat curve"; cls = "badge badge-ok"; }
+    else { text = "Active"; cls = "badge badge-ok"; }
+  } else {
+    text = "Off (true bypass)";
+  }
+  node.className = cls;
+  node.textContent = text;
+}
+
+function corsNotice() {
+  const note = $("#eqCorsNote");
+  if (!note) return;
+  const blocked = !engine.canUseFx && !!player.current;
+  note.hidden = !blocked;
 }
 
 export function renderEqualizer() {
@@ -36,12 +61,14 @@ export function renderEqualizer() {
       settings.eqBands[i] = v;
       val.textContent = `${v > 0 ? "+" : ""}${v}`;
       input.style.setProperty("--fill", `${((v + 12) / 24) * 100}%`);
-      if (!settings.eqEnabled) enableEq(true);
-      player.applyEqNow();
+      if (!settings.eqEnabled) { setSetting("eqEnabled", true); $("#eqEnable")?.setAttribute("aria-checked", "true"); }
+      player.applyProcessing().then(statusPill);
     });
     input.addEventListener("change", () => {
       setSetting("eqPreset", "custom");
+      setSetting("eqBands", settings.eqBands.slice());
       renderPresetChips();
+      statusPill();
     });
     wrap.append(el("div", { class: "eq-band" }, input, val, el("div", { class: "eq-freq", text: fmtFreq(f) })));
   });
@@ -57,6 +84,8 @@ export function renderEqualizer() {
   if (mono) mono.setAttribute("aria-checked", settings.mono ? "true" : "false");
   const cnt = $("#eqBandCount");
   if (cnt) $$("button", cnt).forEach((b) => b.classList.toggle("active", Number(b.dataset.count) === count));
+  statusPill();
+  corsNotice();
 }
 
 function renderPresetChips() {
@@ -64,25 +93,28 @@ function renderPresetChips() {
   if (!node) return;
   node.innerHTML = "";
   const entries = Object.entries(PRESETS).map(([id, p]) => ({ id, name: p.name }));
-  for (const custom of settings.customPresets || []) entries.push({ id: `custom:${custom.name}`, name: custom.name, custom });
+  for (const custom of settings.customPresets || []) entries.push({ id: `custom:${custom.name}`, name: custom.name });
   for (const p of entries) {
-    const chip = el("button", {
+    node.append(el("button", {
       class: `chip${settings.eqPreset === p.id ? " active" : ""}`,
       type: "button",
       "data-preset": p.id,
-    }, p.name);
-    node.append(chip);
+    }, p.name));
   }
 }
 
 async function enableEq(on) {
-  if (on && !engine.canUseFx && player.current) {
-    toast("Equalizer needs a CORS-enabled source. Local files and most direct links work.", { type: "error", timeout: 6000 });
-  }
   updateSettings({ eqEnabled: on });
   const enable = $("#eqEnable");
   if (enable) enable.setAttribute("aria-checked", on ? "true" : "false");
-  await player.applyEqNow();
+  const ok = await player.applyProcessing();
+  statusPill();
+  corsNotice();
+  if (on && !ok) {
+    toast("This source can't be processed (no CORS headers). Press “Preview sound” to hear the equalizer.", { type: "error", timeout: 7000 });
+  } else if (on) {
+    toast("Equalizer on", { type: "ok", timeout: 1600 });
+  }
 }
 
 export function initEqualizer() {
@@ -97,7 +129,7 @@ export function initEqualizer() {
       setSetting("eqBandCount", count);
       setSetting("eqBands", settings.eqBands);
       renderEqualizer();
-      player.applyEqNow();
+      player.applyProcessing().then(statusPill);
     });
   }
 
@@ -116,7 +148,7 @@ export function initEqualizer() {
       }
       updateSettings({ eqPreset: id, eqBands: gains, eqEnabled: true });
       renderEqualizer();
-      player.applyEqNow();
+      player.applyProcessing().then(statusPill);
       toast(`Preset: ${b.textContent}`, { timeout: 1600 });
     });
   }
@@ -124,11 +156,18 @@ export function initEqualizer() {
   const enable = $("#eqEnable");
   if (enable) enable.addEventListener("click", () => enableEq(!settings.eqEnabled));
 
+  const preview = $("#eqPreview");
+  if (preview) preview.addEventListener("click", async () => {
+    if (!settings.eqEnabled) { await enableEq(true); }
+    const ok = await player.previewProcessing();
+    toast(ok ? "Playing a 6-second test sweep through the equalizer" : "This source cannot be processed — the test tone still plays through the filters", { type: ok ? "ok" : "error" });
+  });
+
   const reset = $("#eqReset");
   if (reset) reset.addEventListener("click", async () => {
     updateSettings({ eqBands: gainsForPreset("flat", settings.eqBandCount), eqPreset: "flat", preamp: 0, balance: 0, mono: false });
     renderEqualizer();
-    await player.applyEqNow();
+    await player.applyProcessing();
     toast("Equalizer reset", { type: "ok" });
   });
 
@@ -165,7 +204,7 @@ export function initEqualizer() {
       const v = Number(preamp.value);
       preamp.style.setProperty("--fill", `${((v + 12) / 24) * 100}%`);
       setSetting("preamp", v);
-      player.applyEqNow();
+      player.applyProcessing().then(statusPill);
     });
   }
   const balance = $("#eqBalance");
@@ -174,8 +213,7 @@ export function initEqualizer() {
       const v = Number(balance.value);
       balance.style.setProperty("--fill", `${((v + 1) / 2) * 100}%`);
       setSetting("balance", v);
-      if (settings.eqEnabled) player.applyEqNow();
-      else engine.setBalance(v);
+      player.applyProcessing();
     });
   }
   const mono = $("#eqMono");
@@ -183,14 +221,11 @@ export function initEqualizer() {
     const v = !settings.mono;
     setSetting("mono", v);
     mono.setAttribute("aria-checked", v ? "true" : "false");
-    if (settings.eqEnabled) player.applyEqNow(); else engine.setMono(v);
+    player.applyProcessing();
   });
 
-  player.addEventListener("fx-changed", (e) => {
-    const note = $("#eqCorsNote");
-    if (!note) return;
-    const ok = e.detail && e.detail.canUseFx;
-    note.hidden = !!ok;
-  });
+  player.addEventListener("fx-changed", () => { corsNotice(); statusPill(); });
+  player.addEventListener("processing", () => { corsNotice(); statusPill(); });
+  player.addEventListener("playing-track", () => { corsNotice(); statusPill(); });
   renderEqualizer();
 }

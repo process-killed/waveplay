@@ -4,8 +4,9 @@ import { renderHome, renderLibrary, renderPlaylists } from "./views.js";
 import { renderEqualizer } from "./panel-eq.js";
 import { activateVisualizer, deactivateVisualizer } from "./panel-viz.js";
 import { renderSettings } from "./settings-view.js";
+import { activateSpatial, deactivateSpatial } from "./panel-spatial.js";
 
-export const VIEWS = ["home", "library", "playlists", "visualizer", "equalizer", "settings"];
+export const VIEWS = ["home", "library", "playlists", "visualizer", "equalizer", "spatial", "settings"];
 let current = "home";
 
 const renderers = {
@@ -15,6 +16,7 @@ const renderers = {
   equalizer: renderEqualizer,
   settings: renderSettings,
   visualizer: () => {},
+  spatial: () => {},
 };
 
 export function parseHash() {
@@ -30,6 +32,7 @@ export function showView(name, { push = false } = {}) {
     return;
   }
   if (current === "visualizer" && view !== "visualizer") deactivateVisualizer();
+  if (current === "spatial" && view !== "spatial") deactivateSpatial();
   current = view;
 
   for (const id of VIEWS) {
@@ -45,6 +48,7 @@ export function showView(name, { push = false } = {}) {
   const render = renderers[view];
   if (render) Promise.resolve(render()).catch((err) => console.warn("[WavePlay] view render failed", view, err));
   if (view === "visualizer") activateVisualizer();
+  if (view === "spatial") activateSpatial();
   const main = document.getElementById("main");
   if (main && push) main.scrollIntoView({ block: "start", behavior: "auto" });
   document.dispatchEvent(new CustomEvent("waveplay:view", { detail: { view } }));
