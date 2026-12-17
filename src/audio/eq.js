@@ -19,6 +19,9 @@ export const PRESETS = {
   podcast: { name: "Podcast", gains: [-3, -2, 0, 3, 5, 5, 3, 1, -1, -2] },
   loudness: { name: "Loudness", gains: [6, 4, 0, -2, -3, -1, 2, 4, 5, 4] },
   treble: { name: "Treble Boost", gains: [-2, -1, 0, 0, 0, 1, 3, 5, 6, 6] },
+  lofi: { name: "Lo-Fi", gains: [3, 2, 1, 0, -1, -2, -3, -4, -5, -6] },
+  warm: { name: "Warm", gains: [3, 2, 1, 0, 0, -1, -2, -2, -1, 0] },
+  nightcore: { name: "Nightcore", gains: [-1, 0, 1, 2, 3, 4, 4, 3, 2, 1] },
 };
 
 export const PRESET_IDS = Object.keys(PRESETS);

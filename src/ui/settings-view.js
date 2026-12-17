@@ -117,6 +117,35 @@ export async function renderSettings() {
     setSetting("crossfade", Number(cross.value));
     cross.nextElementSibling.textContent = Number(cross.value) ? `${cross.value}s` : "Off";
   });
+  const activeEffects = [
+    settings.eqEnabled ? "EQ" : null,
+    settings.lofiEnabled ? "Lo-Fi" : null,
+    settings.spatialEnabled ? "3D/8D" : null,
+    (settings.reverbPreset && settings.reverbPreset !== "off") ? `Reverb (${settings.reverbPreset})` : null,
+    Math.abs((settings.rate || 1) - 1) > 0.001 ? `${settings.rate}× speed` : null,
+  ].filter(Boolean);
+
+  host.append(section("Sound",
+    row("Sound Lab", activeEffects.length ? `Active: ${activeEffects.join(" · ")}` : "No processing — audio plays exactly as recorded.", el("div", { class: "row", style: { gap: "8px" } },
+      el("span", { class: `badge ${activeEffects.length ? "badge-accent" : ""}`, text: settings.soundPreset && settings.soundPreset !== "original" ? settings.soundPreset : "original" }),
+      el("button", { class: "btn btn-sm", type: "button", onclick: () => { location.hash = "#/spatial"; } }, "Open Sound Lab"),
+    )),
+    row("Equalizer", settings.eqEnabled ? `${settings.eqBandCount}-band · ${settings.eqPreset}` : "Bypassed", el("button", {
+      class: "btn btn-sm", type: "button", onclick: () => { location.hash = "#/equalizer"; },
+    }, "Open equalizer")),
+    row("Reset all processing", "Turns off EQ, lo-fi, 3D audio, reverb and returns speed to 1×.", el("button", {
+      class: "btn btn-sm btn-danger", type: "button",
+      onclick: async () => {
+        const { presetPatch } = await import("../audio/effects.js");
+        updateSettings(presetPatch("original"));
+        player.setRate(1);
+        await player.applyProcessing();
+        toast("Processing reset", { type: "ok" });
+        renderSettings();
+      },
+    }, "Reset")),
+  ));
+
   host.append(section("Playback",
     row("Crossfade", "Fades the current track out into the next one.", el("div", { class: "row" }, cross, el("span", { class: "small muted", text: settings.crossfade ? `${settings.crossfade}s` : "Off" }))),
     row("Volume normalisation", "Uses the browser's audio pipeline when available. May not affect every source.", switchCtl(settings.normalize, (v) => setSetting("normalize", v), "Normalise volume")),

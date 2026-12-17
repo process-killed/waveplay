@@ -22,8 +22,8 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
-<link rel="stylesheet" href="../assets/css/base.css?v=1.2.0">
-<link rel="stylesheet" href="../assets/css/pages.css?v=1.2.0">
+<link rel="stylesheet" href="../assets/css/base.css?v=1.3.0">
+<link rel="stylesheet" href="../assets/css/pages.css?v=1.3.0">
 </head>
 <body>
 <header class="site-header">
@@ -48,7 +48,7 @@
   <div class="doc-nav">
     <a href="#url">Play a URL</a><a href="#files">Local files</a><a href="#playlists">Playlists</a>
     <a href="#install">Install</a><a href="#embed">Embeds</a><a href="#errors">Errors</a>
-    <a href="#cors">CORS</a><a href="#equalizer">Equalizer</a><a href="#spatial">3D &amp; 8D</a><a href="#seeking">Seeking</a><a href="#shortcuts">Shortcuts</a>
+    <a href="#cors">CORS</a><a href="#equalizer">Equalizer</a><a href="#spatial">Sound Lab</a><a href="#seeking">Seeking</a><a href="#shortcuts">Shortcuts</a>
   </div>
 
   <div class="prose">
@@ -116,8 +116,9 @@
     <p>With the bar focused you can also use the keyboard: <kbd>←</kbd> and <kbd>→</kbd> jump 5 seconds, <kbd>PageUp</kbd>/<kbd>PageDown</kbd> jump 30 seconds, and <kbd>Home</kbd>/<kbd>End</kbd> go to the start or the end. The −5s and +10s buttons in the player do the same thing without leaving the page.</p>
     <p>Live streams have no seekable length: the bar is disabled and the time shows <strong>LIVE</strong> instead of a fake duration.</p>
 
-    <h2 id="spatial">3D and 8D audio</h2>
-    <p>Open <strong>3D / 8D audio</strong> in the sidebar. The player routes your audio through an HRTF spatial panner, so the sound appears to come from a point in space around your head, plus an optional room reverb built from a synthetic impulse response.</p>
+    <h2 id="spatial">Sound Lab: lo-fi, slowed + reverb, 3D and 8D</h2>
+    <p>Open <strong>Sound Lab</strong> in the sidebar. The preset row applies a complete chain in one tap: <em>Lo-Fi</em> (bitcrush, rolled-off highs, vinyl crackle), <em>Slowed + Reverb</em> (0.85× with a hall tail), <em>Slowed 8D</em>, <em>Nightcore</em> (1.25×), <em>8D Audio</em>, <em>3D Wide</em>, <em>Bass Boost</em>, <em>Vocal Clarity</em>, <em>Vinyl</em> and <em>Concert Hall</em>. Every stage can then be tuned by hand below the presets.</p>
+    <p> The player routes your audio through an HRTF spatial panner, so the sound appears to come from a point in space around your head, plus an optional room reverb built from a synthetic impulse response.</p>
     <ul>
       <li><strong>8D Orbit</strong> — the source circles your head continuously.</li>
       <li><strong>3D Wide</strong> — a fixed, wide position beside you.</li>
@@ -164,11 +165,11 @@
     </div>
     <div class="fine">
       <span>© 2026 WavePlay. Built by <a href="https://github.com/process-killed" rel="noopener" target="_blank" style="display:inline">process-killed</a>.</span>
-      <span>Version 1.2.0 · browser-only audio player</span>
+      <span>Version 1.3.0 · browser-only audio player</span>
     </div>
   </div>
 </footer>
 
-<script type="module" src="../src/pages/static.js?v=1.2.0"></script>
+<script type="module" src="../src/pages/static.js?v=1.3.0"></script>
 </body>
 </html>

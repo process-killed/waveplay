@@ -1,10 +1,12 @@
-// WavePlay — audio engine: dual-element playback + Web Audio graph
-// (EQ / balance / mono / 3D-8D spatial / analyser).
+// WavePlay — audio engine: dual-element playback + Web Audio graph.
+//
+// Signal chain (fx mode only):
+//   source → preamp → [EQ bands] → stereo panner → mono
+//        → [lo-fi: bitcrush → lowpass] → [3D panner] → dry + wet→convolver
+//        → analyser → master → destination
 //
 // Element output stays the source of truth so playback never depends on the
-// graph being available. Two elements exist because a MediaElementSource from a
-// cross-origin file without CORS headers outputs silence — so CORS-capable
-// playback runs through `fx`, and everything else through `plain` (direct).
+// graph: `fx` (CORS-capable) feeds the graph, `plain` plays everything else.
 
 const EQ_FREQS = {
   5: [60, 250, 1000, 4000, 12000],
@@ -14,11 +16,19 @@ const EQ_FREQS = {
 
 export const bandFrequencies = (count) => EQ_FREQS[count] || EQ_FREQS[10];
 
+export const REVERB_PRESETS = {
+  off: { label: "Off", seconds: 0 },
+  room: { label: "Room", seconds: 0.9 },
+  plate: { label: "Plate", seconds: 1.6 },
+  hall: { label: "Hall", seconds: 2.8 },
+  cathedral: { label: "Cathedral", seconds: 4.2 },
+};
+
 const ERROR_TEXT = {
   1: { code: "aborted", title: "Playback was aborted", hint: "The load was cancelled before it finished. Try again." },
   2: { code: "network", title: "Network error", hint: "The audio could not be downloaded. Check your connection, then retry." },
   3: { code: "decode", title: "This file could not be decoded", hint: "The file may be damaged, or the codec is not supported by this browser." },
-  4: { code: "unsupported", title: "Format not supported by this browser", hint: "Try an MP3, WAV, OGG or M4A file, or open the link in a different browser." },
+  4: { code: "unsupported", title: "The server refused to send playable audio", hint: "The link may be an HTML page, blocked by the host, or in a codec this browser cannot decode. Open the link in a new tab to check." },
 };
 
 export class AudioEngine extends EventTarget {
@@ -37,6 +47,8 @@ export class AudioEngine extends EventTarget {
     this.ctx = null;
     this.nodes = null;
     this.spatial = null;
+    this.lofi = null;
+    this.reverb = { preset: "off", wet: 0 };
     this.userVolume = 0.85;
     this._fadeTimer = null;
     this._rate = 1;
@@ -66,7 +78,7 @@ export class AudioEngine extends EventTarget {
     el.addEventListener("error", () => {
       if (el !== this.active) return;
       const code = el.error && el.error.code ? el.error.code : 2;
-      emit("error", { ...(ERROR_TEXT[code] || ERROR_TEXT[2]), rawCode: code });
+      emit("error", { ...(ERROR_TEXT[code] || ERROR_TEXT[2]), rawCode: code, src: el.currentSrc || el.src });
     });
   }
 
@@ -96,6 +108,9 @@ export class AudioEngine extends EventTarget {
     return !!(this.nodes && this.nodes.bands.length && this.nodes.bands.some((b) => Math.abs(b.gain.value) > 0.01));
   }
   get spatialActive() { return !!(this.spatial && this.spatial.enabled); }
+  get effectsActive() {
+    return !!((this.lofi && this.lofi.enabled) || (this.reverb.preset !== "off" && this.reverb.wet > 0));
+  }
 
   static canPlay(type) {
     const probe = document.createElement("audio");
@@ -116,7 +131,7 @@ export class AudioEngine extends EventTarget {
     el.volume = this.userVolume;
   }
 
-  _loadInto(el, src, { startAt = 0, autoplay = false } = {}) {
+  _loadInto(el, src, { startAt = 0 } = {}) {
     return new Promise((resolve) => {
       let done = false;
       const finish = (ok) => {
@@ -139,13 +154,16 @@ export class AudioEngine extends EventTarget {
 
   /**
    * Load a source.
-   * corsOk: true → CORS element, false → plain element, "auto" → try CORS first
-   * and fall back (maximises EQ/visualizer/3D availability).
+   * corsOk: true → CORS element, false → plain, "auto" → try CORS first and
+   * fall back silently (maximises EQ / visualizer / 3D availability).
+   * Only a failure of BOTH elements is reported as an error.
    */
   async load({ src, corsOk = true, startAt = 0, autoplay = false } = {}) {
     const id = ++this._loadId;
     if (this.hls) { try { this.hls.destroy(); } catch { /* ignore */ } this.hls = null; }
 
+    // silence the element-level error event while we are trying alternatives
+    this._probing = true;
     let ok = false;
     if (corsOk === false) {
       this._resetFor(this.plain);
@@ -164,9 +182,21 @@ export class AudioEngine extends EventTarget {
     } else {
       this._resetFor(this.fx);
       ok = await this._loadInto(this.fx, src);
+      if (!ok && id === this._loadId) {
+        this._resetFor(this.plain);
+        ok = await this._loadInto(this.plain, src);
+      }
     }
+    this._probing = false;
     if (id !== this._loadId) return false;
-    if (!ok) return false;
+
+    if (!ok) {
+      const code = (this.active.error && this.active.error.code) || 4;
+      this.dispatchEvent(new CustomEvent("error", {
+        detail: { ...(ERROR_TEXT[code] || ERROR_TEXT[4]), rawCode: code, src, bothFailed: true },
+      }));
+      return false;
+    }
 
     const dur = this.duration;
     if (startAt > 0 && Number.isFinite(startAt) && (!dur || startAt < dur)) {
@@ -177,7 +207,6 @@ export class AudioEngine extends EventTarget {
     return true;
   }
 
-  /** Prepare the CORS element for an external stream (HLS via MSE). */
   async prepareStream() {
     this.stopFade();
     try { this.plain.pause(); } catch { /* ignore */ }
@@ -227,6 +256,7 @@ export class AudioEngine extends EventTarget {
     try {
       await this.el.play();
       this._startOrbit();
+      this._setCrackle(true);
       return true;
     } catch (err) {
       if (err && err.name === "NotAllowedError") {
@@ -243,6 +273,7 @@ export class AudioEngine extends EventTarget {
   pause() {
     try { this.el.pause(); } catch { /* ignore */ }
     this._stopOrbit();
+    this._setCrackle(false);
   }
 
   toggle() { return this.el.paused ? this.play() : (this.pause(), Promise.resolve(false)); }
@@ -274,6 +305,7 @@ export class AudioEngine extends EventTarget {
     this._rate = Math.max(0.25, Math.min(3, Number(rate) || 1));
     this.fx.playbackRate = this._rate;
     this.plain.playbackRate = this._rate;
+    // pitch preservation is the browser default for HTMLMediaElement
   }
 
   get rate() { return this._rate; }
@@ -301,7 +333,7 @@ export class AudioEngine extends EventTarget {
     if (this._fadeTimer) { cancelAnimationFrame(this._fadeTimer); this._fadeTimer = null; }
   }
 
-  /* ---------------- web audio graph ---------------- */
+  /* ---------------- graph ---------------- */
 
   async ensureGraph() {
     if (this.nodes) {
@@ -327,8 +359,8 @@ export class AudioEngine extends EventTarget {
       analyser.fftSize = 2048;
       analyser.smoothingTimeConstant = 0.8;
 
-      this.nodes = { source, preamp, master, panner, mono, analyser, bands: [], connected: false, spatialIn: null };
-      this._buildSpatial();
+      this.nodes = { source, preamp, master, panner, mono, analyser, bands: [], connected: false };
+      this._buildEffects();
       this._connectChain(false);
       if (this.ctx.state === "suspended") { try { await this.ctx.resume(); } catch { /* ignore */ } }
       return true;
@@ -338,32 +370,57 @@ export class AudioEngine extends EventTarget {
     }
   }
 
-  _buildSpatial() {
+  _buildEffects() {
     const ctx = this.ctx;
     if (!ctx) return;
-    const input = ctx.createGain();
+
+    /* lo-fi: bitcrush → lowpass */
+    const lofiIn = ctx.createGain();
+    const shaper = ctx.createWaveShaper();
+    shaper.curve = this._crushCurve(0.9);
+    shaper.oversample = "2x";
+    const tone = ctx.createBiquadFilter();
+    tone.type = "lowpass";
+    tone.frequency.value = 12000;
+    tone.Q.value = 0.6;
+    const lofiOut = ctx.createGain();
+    this.lofi = { enabled: false, crush: 0.9, tone: 12000, crackle: 0, nodes: { lofiIn, shaper, tone, lofiOut }, crackleGain: null, crackleSrc: null };
+
+    /* reverb: dry + wet through a convolver */
+    const dry = ctx.createGain();
+    const wet = ctx.createGain();
+    const wetSend = ctx.createGain();
+    const convolver = ctx.createConvolver();
+    dry.gain.value = 1;
+    wet.gain.value = 0;
+    wetSend.gain.value = 1;
+    this.reverbNodes = { dry, wet, wetSend, convolver };
+
+    /* 3D panner */
+    const spatialIn = ctx.createGain();
     const panner = ctx.createPanner();
     panner.panningModel = "HRTF";
     panner.distanceModel = "inverse";
     panner.refDistance = 1;
     panner.maxDistance = 24;
     panner.rolloffFactor = 0.6;
-    const dry = ctx.createGain();
-    const wet = ctx.createGain();
-    const convolver = ctx.createConvolver();
-    convolver.buffer = this._impulse(2.4, 2.6);
-    const wetSend = ctx.createGain();
-    dry.gain.value = 1;
-    wet.gain.value = 0;
-    wetSend.gain.value = 1;
     this.spatial = {
-      enabled: false, input, panner, dry, wet, wetSend, convolver,
-      preset: "8d", speed: 0.12, radius: 2.2, height: 0, angle: 0, depth: 1,
+      enabled: false, input: spatialIn, panner, preset: "8d", speed: 0.09, radius: 2.4, height: 0, angle: 0,
     };
-    this._setPannerPos(0, 0, -2.2);
+    this._setPannerPos(0, 0, -2.4);
   }
 
-  /** Short synthetic impulse response for the room/reverb effect. */
+  _crushCurve(amount = 0.8) {
+    const steps = Math.max(4, Math.round(2 + (1 - amount) * 250));
+    const n = 4096;
+    const curve = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const x = (i / (n - 1)) * 2 - 1;
+      curve[i] = Math.round(x * steps) / steps;
+    }
+    return curve;
+  }
+
   _impulse(seconds = 2.4, decay = 2.6) {
     const ctx = this.ctx;
     const rate = ctx.sampleRate;
@@ -395,9 +452,14 @@ export class AudioEngine extends EventTarget {
     const n = this.nodes;
     if (!n) return;
     const cut = (node) => { try { node.disconnect(); } catch { /* ignore */ } };
+    const L = this.lofi.nodes;
+    const R = this.reverbNodes;
     cut(n.source); cut(n.preamp); cut(n.mono); cut(n.analyser); cut(n.master);
     if (n.panner) cut(n.panner);
     n.bands.forEach(cut);
+    cut(L.lofiIn); cut(L.shaper); cut(L.tone); cut(L.lofiOut);
+    cut(R.dry); cut(R.wet); cut(R.wetSend); cut(R.convolver);
+    cut(this.spatial.input); cut(this.spatial.panner);
 
     n.source.connect(n.preamp);
     let tail = n.preamp;
@@ -407,20 +469,38 @@ export class AudioEngine extends EventTarget {
     if (n.panner) { tail.connect(n.panner); tail = n.panner; }
     tail.connect(n.mono);
 
-    if (this.spatial && this.spatial.enabled) {
-      const s = this.spatial;
-      cut(s.input); cut(s.panner); cut(s.dry); cut(s.wet); cut(s.convolver); cut(s.wetSend);
-      n.mono.connect(s.input);
-      s.input.connect(s.panner);
-      s.panner.connect(s.dry);
-      s.panner.connect(s.wetSend);
-      s.wetSend.connect(s.convolver);
-      s.convolver.connect(s.wet);
-      s.dry.connect(n.analyser);
-      s.wet.connect(n.analyser);
+    // lo-fi
+    if (this.lofi.enabled) {
+      n.mono.connect(L.lofiIn);
+      L.lofiIn.connect(L.shaper);
+      L.shaper.connect(L.tone);
+      L.tone.connect(L.lofiOut);
+      tail = L.lofiOut;
     } else {
-      n.mono.connect(n.analyser);
+      tail = n.mono;
     }
+
+    // 3D
+    if (this.spatial.enabled) {
+      tail.connect(this.spatial.input);
+      this.spatial.input.connect(this.spatial.panner);
+      tail = this.spatial.panner;
+    }
+
+    // reverb (works with or without 3D)
+    if (this.reverb.wet > 0 && this.reverb.preset !== "off") {
+      tail.connect(R.dry);
+      tail.connect(R.wetSend);
+      R.wetSend.connect(R.convolver);
+      R.convolver.connect(R.wet);
+      R.dry.connect(n.analyser);
+      R.wet.connect(n.analyser);
+      R.dry.gain.value = 1;
+      R.wet.gain.value = this.reverb.wet;
+    } else {
+      tail.connect(n.analyser);
+    }
+
     n.analyser.connect(n.master);
     n.master.connect(this.ctx.destination);
     n.connected = true;
@@ -466,9 +546,72 @@ export class AudioEngine extends EventTarget {
     this.nodes.mono.channelCount = on ? 1 : 2;
   }
 
-  /* ---------------- 3D / 8D spatial ---------------- */
+  /* ---------------- lo-fi ---------------- */
 
-  /** opts: {enabled, preset, speed (rotations/sec), radius, height, wet} */
+  setLoFi({ enabled, crush, tone, crackle } = {}) {
+    if (!this.lofi) return false;
+    const l = this.lofi;
+    if (enabled !== undefined) l.enabled = !!enabled;
+    if (crush !== undefined) {
+      l.crush = Math.max(0, Math.min(1, Number(crush)));
+      l.nodes.shaper.curve = this._crushCurve(l.crush);
+    }
+    if (tone !== undefined) {
+      l.tone = Math.max(400, Math.min(20000, Number(tone)));
+      l.nodes.tone.frequency.value = l.tone;
+    }
+    if (crackle !== undefined) l.crackle = Math.max(0, Math.min(1, Number(crackle)));
+    this._connectChain(this.nodes.bands.length > 0);
+    if (l.enabled && l.crackle > 0) this._ensureCrackle();
+    this._setCrackle(l.enabled && l.crackle > 0 && !this.paused);
+    return l.enabled;
+  }
+
+  _ensureCrackle() {
+    const ctx = this.ctx;
+    const l = this.lofi;
+    if (!ctx || !l || l.crackleSrc) return;
+    const len = Math.floor(ctx.sampleRate * 2);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      // sparse pops, like vinyl surface noise
+      data[i] = Math.random() < 0.0016 ? (Math.random() * 2 - 1) * 0.9 : (Math.random() * 2 - 1) * 0.02;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    const g = ctx.createGain();
+    g.gain.value = 0;
+    src.connect(g);
+    g.connect(this.nodes.preamp);
+    try { src.start(); } catch { /* ignore */ }
+    l.crackleSrc = src;
+    l.crackleGain = g;
+  }
+
+  _setCrackle(on) {
+    const l = this.lofi;
+    if (!l || !l.crackleGain) return;
+    const target = on ? l.crackle * 0.5 : 0;
+    try { l.crackleGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.1); } catch { /* ignore */ }
+  }
+
+  /* ---------------- reverb ---------------- */
+
+  setReverb({ preset, wet } = {}) {
+    if (!this.reverbNodes) return;
+    if (preset !== undefined) {
+      this.reverb.preset = REVERB_PRESETS[preset] ? preset : "off";
+      const secs = REVERB_PRESETS[this.reverb.preset].seconds;
+      if (secs > 0) this.reverbNodes.convolver.buffer = this._impulse(secs, 2.4);
+    }
+    if (wet !== undefined) this.reverb.wet = Math.max(0, Math.min(1, Number(wet)));
+    this._connectChain(this.nodes.bands.length > 0);
+  }
+
+  /* ---------------- 3D / 8D ---------------- */
+
   setSpatial(opts = {}) {
     if (!this.spatial) return false;
     const s = this.spatial;
@@ -476,27 +619,11 @@ export class AudioEngine extends EventTarget {
     if (opts.speed !== undefined) s.speed = Number(opts.speed);
     if (opts.radius !== undefined) s.radius = Number(opts.radius);
     if (opts.height !== undefined) s.height = Number(opts.height);
-    if (opts.wet !== undefined) s.wet.gain.value = Math.max(0, Math.min(1, Number(opts.wet)));
     if (opts.enabled !== undefined) s.enabled = !!opts.enabled;
-    this._connectChain(this.nodes && this.nodes.bands.length > 0);
-    if (s.enabled) { this._applySpatialPreset(); this._startOrbit(); }
+    this._connectChain(this.nodes.bands.length > 0);
+    if (s.enabled) { this._startOrbit(); if (!s.speed) this._setPannerPos(Math.sin(s.angle) * s.radius, s.height, -Math.cos(s.angle) * s.radius); }
     else this._stopOrbit();
     return s.enabled;
-  }
-
-  _applySpatialPreset() {
-    const s = this.spatial;
-    if (!s) return;
-    switch (s.preset) {
-      case "8d": s.speed = 0.09; s.radius = 2.4; s.height = 0; s.wet.gain.value = 0.18; break;
-      case "8d-fast": s.speed = 0.22; s.radius = 3.0; s.height = 0; s.wet.gain.value = 0.14; break;
-      case "3d-wide": s.speed = 0; s.radius = 4.0; s.height = 0; s.wet.gain.value = 0.1; s.angle = Math.PI / 2; break;
-      case "front": s.speed = 0; s.radius = 1.6; s.height = 0; s.wet.gain.value = 0.05; s.angle = 0; break;
-      case "hall": s.speed = 0.03; s.radius = 3.2; s.height = 1.2; s.wet.gain.value = 0.42; break;
-      case "orbit-reverb": s.speed = 0.14; s.radius = 3.4; s.height = 0.6; s.wet.gain.value = 0.3; break;
-      default: s.speed = 0; s.radius = 2.2; s.height = 0; s.wet.gain.value = 0; break;
-    }
-    if (!s.speed) this._setPannerPos(Math.sin(s.angle) * s.radius, s.height, -Math.cos(s.angle) * s.radius);
   }
 
   _startOrbit() {
@@ -513,7 +640,7 @@ export class AudioEngine extends EventTarget {
     if (this._orbitTimer) { clearInterval(this._orbitTimer); this._orbitTimer = null; }
   }
 
-  /** Short noise/tone burst so users can hear EQ and spatial changes. */
+  /** Six-second sweep through the live chain so effects can be heard. */
   async playTestTone({ seconds = 6 } = {}) {
     const ok = await this.ensureGraph();
     if (!ok) return false;
@@ -528,11 +655,11 @@ export class AudioEngine extends EventTarget {
     noise.buffer = noiseBuf;
     noise.loop = true;
     const noiseGain = ctx.createGain();
-    noiseGain.gain.value = 0.12;
+    noiseGain.gain.value = 0.1;
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, now);
-    g.gain.exponentialRampToValueAtTime(0.28, now + 0.15);
-    g.gain.setValueAtTime(0.28, now + seconds - 0.4);
+    g.gain.exponentialRampToValueAtTime(0.26, now + 0.15);
+    g.gain.setValueAtTime(0.26, now + seconds - 0.4);
     g.gain.exponentialRampToValueAtTime(0.0001, now + seconds);
     osc.type = "sawtooth";
     osc.frequency.setValueAtTime(110, now);
@@ -540,8 +667,7 @@ export class AudioEngine extends EventTarget {
     osc.connect(g);
     noise.connect(noiseGain);
     noiseGain.connect(g);
-    const target = this.nodes.preamp;
-    g.connect(target);
+    g.connect(this.nodes.preamp);
     osc.start(now); noise.start(now);
     osc.stop(now + seconds); noise.stop(now + seconds);
     return true;

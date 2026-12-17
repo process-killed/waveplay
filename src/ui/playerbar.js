@@ -6,6 +6,7 @@ import { settings, updateSettings } from "../core/settings.js";
 import { player, engine } from "../player/player.js";
 import { library, libraryEvents } from "../library/library.js";
 import { icon } from "./icons.js";
+import { coverMarkup } from "./cover.js";
 import { modal, toast } from "./feedback.js";
 
 let seeking = false;
@@ -36,12 +37,9 @@ function paintArt(track) {
   const key = track ? `${track.id}:${!!track.artBlob}` : "none";
   if (key === lastArtKey) return;
   lastArtKey = key;
-  const url = track ? library.artUrl(track) : null;
   for (const node of bind("art")) {
-    node.innerHTML = url
-      ? `<img src="${url}" alt="${track.album ? `${track.album} cover` : "Track artwork"}" loading="lazy" decoding="async">`
-      : icon("music", "ico-lg");
-    node.classList.toggle("has-art", !!url);
+    node.innerHTML = track ? coverMarkup(track, { size: 96 }) : icon("music", "ico-lg");
+    node.classList.toggle("has-art", !!(track && library.artUrl(track)));
   }
 }
 
@@ -100,6 +98,7 @@ export function syncPlayerUI() {
     n.classList.toggle("is-active", a !== null);
   }
   for (const n of bind("queuecount")) n.textContent = String(player.queue.length);
+  for (const n of bind("libcount")) n.textContent = String(library.tracks.length);
   for (const n of bind("spatial")) {
     n.classList.toggle("is-active", !!settings.spatialEnabled);
     n.setAttribute("aria-pressed", settings.spatialEnabled ? "true" : "false");
@@ -234,6 +233,8 @@ export function openFullPlayer() {
   if (!fp) return;
   fp.classList.add("open");
   fp.setAttribute("aria-hidden", "false");
+  const back = $("#fpBackdrop");
+  if (back && window.innerWidth > 760) back.hidden = false;
   document.body.classList.add("no-scroll");
   syncPlayerUI();
 }
@@ -243,6 +244,8 @@ export function closeFullPlayer() {
   if (!fp) return;
   fp.classList.remove("open");
   fp.setAttribute("aria-hidden", "true");
+  const back = $("#fpBackdrop");
+  if (back) back.hidden = true;
   document.body.classList.remove("no-scroll");
 }
 
@@ -350,6 +353,9 @@ export function initPlayerUI() {
   }
 
   // swipe down on the full player to close (mobile)
+  const backdrop = $("#fpBackdrop");
+  if (backdrop) backdrop.addEventListener("click", () => closeFullPlayer());
+
   const fp = $("#fullplayer");
   if (fp) {
     let startY = null;

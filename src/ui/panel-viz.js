@@ -31,26 +31,49 @@ function ensureViz() {
   return viz;
 }
 
+function showNote(html) {
+  const note = $("#vizNote");
+  if (!note) return;
+  note.hidden = false;
+  note.innerHTML = html;
+}
+
 async function startViz() {
-  if (!perf.canVisualize) {
-    const note = $("#vizNote");
-    if (note) note.hidden = false;
-    return;
-  }
-  if (!engine.canUseFx) {
-    const note = $("#vizNote");
-    if (note) {
-      note.hidden = false;
-      note.textContent = "This source does not allow audio analysis (no CORS headers). Local files and most direct links work — the visualizer needs to read the audio stream.";
-    }
-    return;
-  }
-  const ok = await engine.ensureGraph();
-  if (!ok) return;
   const v = ensureViz();
   if (!v) return;
-  v.attach(engine.analyser);
+  if (!settings.vizEnabled) { showNote("Visualisations are switched off. <button class='btn btn-sm' id='vizForce'>Turn them on</button>"); bindForce(); return; }
+  if (perf.lowMemory && !settings.vizForce) {
+    showNote("This device is in Performance mode, so visualisations stay off by default. <button class='btn btn-sm' id='vizForce'>Enable anyway</button>");
+    bindForce();
+    return;
+  }
+  let analyser = null;
+  if (engine.canUseFx) {
+    const ok = await engine.ensureGraph();
+    if (ok) analyser = engine.analyser;
+  }
+  v.attach(analyser);
   v.start();
+  const note = $("#vizNote");
+  if (note) {
+    if (analyser) note.hidden = true;
+    else {
+      note.hidden = false;
+      note.textContent = "Idle preview — start a local file or a CORS-enabled link for real audio analysis. Remote hosts that block CORS cannot be read by the browser.";
+    }
+  }
+  const stage = document.querySelector(".viz-stage");
+  if (stage) stage.classList.toggle("idle", !analyser);
+}
+
+function bindForce() {
+  const btn = $("#vizForce");
+  if (!btn) return;
+  btn.addEventListener("click", async () => {
+    setSetting("vizEnabled", true);
+    setSetting("vizForce", true);
+    await startViz();
+  });
 }
 
 function stopViz() {
@@ -59,7 +82,7 @@ function stopViz() {
 
 export function activateVisualizer() {
   active = true;
-  if (!engine.paused) startViz();
+  startViz();
 }
 
 export function deactivateVisualizer() {
@@ -72,9 +95,10 @@ export function initVisualizer() {
   if (!canvas) return;
   ensureViz();
   const note = $("#vizNote");
-  if (note && !perf.canVisualize) {
+  if (note && perf.lowMemory && !settings.vizForce) {
     note.hidden = false;
-    note.textContent = "Visualizations are off because this device is in Performance mode (low memory). You can force them on in Settings → Performance.";
+    note.innerHTML = "This device is in Performance mode, so visualisations stay off by default. <button class='btn btn-sm' id='vizForce'>Enable anyway</button>";
+    bindForce();
   }
 
   const modes = $("#vizModes");
@@ -143,6 +167,7 @@ export function initVisualizer() {
   });
 
   player.addEventListener("play", () => { if (active) startViz(); });
+  player.addEventListener("playing-track", () => { if (active) startViz(); });
   player.addEventListener("pause", () => stopViz());
   player.addEventListener("playing-track", () => { if (active && !engine.paused) startViz(); });
   document.addEventListener("visibilitychange", () => {

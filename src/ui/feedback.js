@@ -137,7 +137,7 @@ export function promptDialog({ title = "Rename", label = "Name", value = "", pla
 }
 
 /** Error panel with troubleshooting + retry / edit actions. */
-export function errorPanel(error, { onRetry = null, onEdit = null, onHelp = null } = {}) {
+export function errorPanel(error, { onRetry = null, onEdit = null, onHelp = null, onOpen = null, onLocal = null } = {}) {
   injectSprite();
   const body = el("div", { class: "stack" },
     el("div", { class: "notice error" },
@@ -153,7 +153,12 @@ export function errorPanel(error, { onRetry = null, onEdit = null, onHelp = null
   }
   body.append(el("p", { class: "small muted" },
     "Still stuck? ", el("a", { href: "help/#errors", text: "Read the troubleshooting guide" }), "."));
+  if (error.code === "unsupported") {
+    body.append(el("p", { class: "small muted", text: "If the file plays in a browser tab but not here, the host is probably blocking cross-site media. Downloading it and adding it to your library always works." }));
+  }
   const actions = [{ label: "Close", kind: "ghost" }];
+  if (onLocal) actions.unshift({ label: "Add local file", onClick: () => { onLocal(); return false; } });
+  if (onOpen) actions.unshift({ label: "Open link", onClick: () => { onOpen(); return false; } });
   if (onHelp) actions.unshift({ label: "Help", onClick: () => { onHelp(); return true; } });
   if (onEdit) actions.unshift({ label: "Edit link", onClick: () => { onEdit(); return false; } });
   if (onRetry) actions.unshift({ label: "Retry", kind: "primary", onClick: () => { onRetry(); return false; } });

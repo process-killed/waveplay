@@ -372,7 +372,8 @@ class Player extends EventTarget {
 
   /** Apply EQ + 3D/8D spatial state to the live graph (idempotent). */
   async applyProcessing() {
-    const needsGraph = settings.eqEnabled || settings.spatialEnabled;
+    const needsGraph = settings.eqEnabled || settings.spatialEnabled || settings.lofiEnabled
+      || (settings.reverbPreset && settings.reverbPreset !== "off");
     if (!needsGraph) {
       if (engine.hasFxGraph) engine.setEq([], 0, true);
       this.emit("processing", { eq: false, spatial: false, canUseFx: engine.canUseFx });
@@ -380,7 +381,8 @@ class Player extends EventTarget {
     }
     const ok = await engine.ensureGraph();
     if (!ok) {
-      this.emit("fx-unavailable", { mode: engine.mode });
+      this.emit("fx-unavailable", { mode: engine.mode, track: this.current });
+      this.emit("processing-blocked", { track: this.current, mode: engine.mode });
       this.emit("processing", { eq: false, spatial: false, canUseFx: false });
       return false;
     }
@@ -392,6 +394,16 @@ class Player extends EventTarget {
     }
     engine.setBalance(settings.balance || 0);
     engine.setMono(!!settings.mono);
+    engine.setLoFi({
+      enabled: !!settings.lofiEnabled,
+      crush: settings.lofiCrush,
+      tone: settings.lofiTone,
+      crackle: settings.lofiCrackle,
+    });
+    engine.setReverb({
+      preset: settings.reverbPreset || "off",
+      wet: settings.reverbPreset === "off" ? 0 : (settings.reverbWet ?? 0.2),
+    });
     if (engine.spatial) {
       engine.setSpatial({
         enabled: !!settings.spatialEnabled,
@@ -403,7 +415,8 @@ class Player extends EventTarget {
       });
     }
     this.emit("processing", {
-      eq: settings.eqEnabled, spatial: settings.spatialEnabled, canUseFx: true,
+      eq: settings.eqEnabled, spatial: settings.spatialEnabled,
+      lofi: settings.lofiEnabled, reverb: settings.reverbPreset !== "off", canUseFx: true,
     });
     return true;
   }

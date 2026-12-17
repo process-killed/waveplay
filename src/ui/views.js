@@ -103,6 +103,8 @@ async function playUrlFromHome(raw) {
     errorPanel(res.error, {
       onEdit: () => { $("#urlInput") && $("#urlInput").focus(); },
       onRetry: () => playUrlFromHome(value),
+      onOpen: () => window.open(value, "_blank", "noopener"),
+      onLocal: () => $("#fileInput") && $("#fileInput").click(),
     });
     return;
   }

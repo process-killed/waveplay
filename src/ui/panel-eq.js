@@ -35,10 +35,15 @@ function statusPill() {
   node.textContent = text;
 }
 
+function anyEffectOn() {
+  return !!(settings.eqEnabled || settings.lofiEnabled || settings.spatialEnabled
+    || (settings.reverbPreset && settings.reverbPreset !== "off"));
+}
+
 function corsNotice() {
   const note = $("#eqCorsNote");
   if (!note) return;
-  const blocked = !engine.canUseFx && !!player.current;
+  const blocked = !engine.canUseFx && !!player.current && anyEffectOn();
   note.hidden = !blocked;
 }
 

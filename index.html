@@ -24,9 +24,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/css/base.css?v=1.2.0">
-<link rel="stylesheet" href="assets/css/app.css?v=1.2.0">
-<link rel="stylesheet" href="assets/css/pages.css?v=1.2.0">
+<link rel="stylesheet" href="assets/css/base.css?v=1.3.0">
+<link rel="stylesheet" href="assets/css/app.css?v=1.3.0">
+<link rel="stylesheet" href="assets/css/pages.css?v=1.3.0">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -63,11 +63,11 @@
     </a>
     <nav class="nav" aria-label="Sections">
       <button class="nav-item active" type="button" data-view="home"><span class="ico-wrap" data-icon="home"></span><span>Home</span></button>
-      <button class="nav-item" type="button" data-view="library"><span class="ico-wrap" data-icon="music"></span><span>Library</span><span class="count" data-bind="queuecount"></span></button>
+      <button class="nav-item" type="button" data-view="library"><span class="ico-wrap" data-icon="music"></span><span>Library</span><span class="count" data-bind="libcount"></span></button>
       <button class="nav-item" type="button" data-view="playlists"><span class="ico-wrap" data-icon="list"></span><span>Playlists</span></button>
       <button class="nav-item" type="button" data-view="visualizer"><span class="ico-wrap" data-icon="activity"></span><span>Visualizer</span></button>
       <button class="nav-item" type="button" data-view="equalizer"><span class="ico-wrap" data-icon="sliders"></span><span>Equalizer</span></button>
-      <button class="nav-item" type="button" data-view="spatial"><span class="ico-wrap" data-icon="headphones"></span><span>3D / 8D audio</span></button>
+      <button class="nav-item" type="button" data-view="spatial"><span class="ico-wrap" data-icon="headphones"></span><span>Sound Lab</span></button>
       <div class="nav-label">More</div>
       <a class="nav-item" href="tools/"><span class="ico-wrap" data-icon="scissors"></span><span>Audio tools</span></a>
       <a class="nav-item" href="embed-generator/"><span class="ico-wrap" data-icon="code"></span><span>Embed player</span></a>
@@ -223,8 +223,8 @@
             <button type="button" data-libtab="recent">Recent</button>
           </div>
           <div class="grow"></div>
-          <input class="input" id="libSearch" type="search" placeholder="Filter this list…" style="max-width:220px" aria-label="Filter library">
-          <select class="select" id="libSort" aria-label="Sort tracks" style="max-width:170px">
+          <input class="input" id="libSearch" type="search" placeholder="Filter this list…" aria-label="Filter library">
+          <select class="select" id="libSort" aria-label="Sort tracks">
             <option value="added">Recently added</option>
             <option value="title">Title</option>
             <option value="artist">Artist</option>
@@ -236,7 +236,10 @@
         </div>
         <div class="row-between" style="margin-bottom:6px">
           <span class="small muted" id="libCount"></span>
-          <span class="small muted">Tip: right-click a track for more actions</span>
+          <span class="small muted lib-tip">Tip: right-click a track for more actions</span>
+        </div>
+        <div class="track-head" aria-hidden="true">
+          <span>#</span><span></span><span>Title</span><span>Time</span><span></span>
         </div>
         <div class="tracklist" id="libList"></div>
       </section>
@@ -345,65 +348,109 @@
       </section>
 
 
-      <!-- ================= 3D / 8D ================= -->
-      <section class="view" id="view-spatial" aria-labelledby="spatialTitle">
+      <!-- ================= SOUND LAB ================= -->
+      <section class="view" id="view-spatial" aria-labelledby="soundTitle">
         <div class="view-head">
-          <h1 id="spatialTitle">3D &amp; 8D audio</h1>
-          <p>Move the sound around your head with an HRTF spatial panner and a room reverb — all computed locally with the Web Audio API.</p>
+          <div class="row-between wrap" style="gap:10px">
+            <div>
+              <h2 id="soundTitle">Sound Lab</h2>
+              <p>One-tap presets for lo-fi, slowed + reverb, 8D and 3D — then fine-tune every stage of the chain.</p>
+            </div>
+            <span class="badge" id="soundActive">Original</span>
+          </div>
         </div>
-        <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:16px" id="spatialGrid">
-          <div class="card">
-            <div class="row-between wrap" style="gap:10px;margin-bottom:14px">
-              <div class="row" style="gap:10px">
-                <span class="badge" id="spatialState">Off</span>
-                <span class="small muted">Spatial audio</span>
-              </div>
-              <button class="switch" type="button" role="switch" id="spatialEnable" aria-checked="false" aria-label="Enable 3D audio"></button>
-            </div>
-            <div class="eq-preset-list" id="spatialPresets" style="margin-bottom:8px"></div>
-            <p class="hint" id="spatialDesc" style="min-height:2.4em"></p>
 
-            <div class="divider"></div>
+        <div class="sound-grid" id="soundPresets" role="group" aria-label="Sound presets"></div>
 
-            <div class="grid grid-2">
-              <div>
-                <div class="label">Rotation speed</div>
-                <input type="range" id="spatialSpeed" min="0" max="0.4" step="0.01" value="0.09" aria-label="Rotation speed">
-                <p class="hint">0 = static position</p>
+        <div class="sound-fine" id="soundFine">
+          <div class="stack">
+            <div class="card">
+              <div class="row-between" style="margin-bottom:12px">
+                <div class="row" style="gap:9px">
+                  <span class="ico-wrap" data-icon="wave"></span>
+                  <div>
+                    <div class="s-label">Lo-Fi</div>
+                    <div class="s-desc">Bitcrush, rolled-off highs and vinyl crackle.</div>
+                  </div>
+                </div>
+                <button class="switch" type="button" role="switch" id="lofiEnable" aria-checked="false" aria-label="Enable lo-fi"></button>
               </div>
-              <div>
-                <div class="label">Distance</div>
-                <input type="range" id="spatialRadius" min="0.5" max="5" step="0.1" value="2.4" aria-label="Distance">
-                <p class="hint">How far the source orbits</p>
-              </div>
-              <div>
-                <div class="label">Height</div>
-                <input type="range" id="spatialHeight" min="-2" max="2" step="0.1" value="0" aria-label="Height">
-                <p class="hint">Below or above your ears</p>
-              </div>
-              <div>
-                <div class="label">Room reverb</div>
-                <input type="range" id="spatialWet" min="0" max="100" step="1" value="18" aria-label="Reverb amount">
-                <p class="hint">Wet signal mixed in</p>
+              <div class="grid grid-3">
+                <div><div class="label">Crush</div><input type="range" id="lofiCrush" min="0" max="100" step="1" value="60" aria-label="Bitcrush amount"></div>
+                <div><div class="label">Tone</div><input type="range" id="lofiTone" min="400" max="12000" step="100" value="4200" aria-label="Lo-fi tone"></div>
+                <div><div class="label">Crackle</div><input type="range" id="lofiCrackle" min="0" max="100" step="1" value="20" aria-label="Vinyl crackle"></div>
               </div>
             </div>
 
-            <div class="notice error" id="spatialCorsNote" hidden style="margin-top:14px">
-              <span class="ico-wrap" data-icon="alert"></span>
-              <div><strong>This source cannot be processed</strong><span>3D audio needs CORS-enabled audio. Local files always work; press Preview to hear the effect on a test sweep.</span></div>
+            <div class="card">
+              <div class="row-between" style="margin-bottom:12px">
+                <div class="row" style="gap:9px">
+                  <span class="ico-wrap" data-icon="sparkle"></span>
+                  <div>
+                    <div class="s-label">Reverb</div>
+                    <div class="s-desc">Convolution reverb built from a synthetic impulse.</div>
+                  </div>
+                </div>
+                <span class="badge" id="reverbState">Off</span>
+              </div>
+              <div class="eq-preset-list" id="reverbPresets" style="margin-bottom:12px"></div>
+              <div class="label">Wet mix</div>
+              <input type="range" id="reverbWet" min="0" max="100" step="1" value="25" aria-label="Reverb wet mix">
             </div>
 
-            <div class="row wrap" style="gap:8px;margin-top:16px">
-              <button class="btn btn-sm btn-primary" type="button" id="spatialPreview"><span class="ico-wrap" data-icon="play"></span>Preview effect</button>
-              <button class="btn btn-sm btn-ghost" type="button" data-view="equalizer">Open equalizer</button>
-              <button class="btn btn-sm btn-ghost" type="button" data-view="visualizer">Open visualizer</button>
+            <div class="card">
+              <div class="row-between" style="margin-bottom:12px">
+                <div class="row" style="gap:9px">
+                  <span class="ico-wrap" data-icon="headphones"></span>
+                  <div>
+                    <div class="s-label">3D / 8D audio</div>
+                    <div class="s-desc">HRTF panner orbiting the source around your head.</div>
+                  </div>
+                </div>
+                <div class="row" style="gap:8px">
+                  <span class="badge" id="spatialState">Off</span>
+                  <button class="switch" type="button" role="switch" id="spatialEnable" aria-checked="false" aria-label="Enable 3D audio"></button>
+                </div>
+              </div>
+              <div class="eq-preset-list" id="spatialPresets" style="margin-bottom:12px"></div>
+              <div class="grid grid-3">
+                <div><div class="label">Rotation</div><input type="range" id="spatialSpeed" min="0" max="0.4" step="0.01" value="0.09" aria-label="Rotation speed"></div>
+                <div><div class="label">Distance</div><input type="range" id="spatialRadius" min="0.5" max="5" step="0.1" value="2.4" aria-label="Distance"></div>
+                <div><div class="label">Height</div><input type="range" id="spatialHeight" min="-2" max="2" step="0.1" value="0" aria-label="Height"></div>
+              </div>
+              <div class="notice error" id="spatialCorsNote" hidden style="margin-top:12px">
+                <span class="ico-wrap" data-icon="alert"></span>
+                <div><strong>This source can't be processed</strong><span>The audio host does not send CORS headers, so the Web Audio chain is bypassed for this track. Local files always work. Press <em>Preview</em> to hear the effects on a test sweep.</span></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="row" style="gap:9px;margin-bottom:10px">
+                <span class="ico-wrap" data-icon="speed"></span>
+                <div>
+                  <div class="s-label">Speed</div>
+                  <div class="s-desc">0.75× to 1.5× quick picks — pitch preserved.</div>
+                </div>
+              </div>
+              <div class="eq-preset-list" id="speedChips"></div>
             </div>
           </div>
 
-          <div class="card">
-            <div class="card-title"><h2>Sound field</h2></div>
-            <canvas id="spatialRadar" class="spatial-radar" aria-label="Spatial audio position"></canvas>
-            <p class="hint" style="margin-top:10px">The dot is the sound source; the ring in the middle is your head. 8D presets rotate the source continuously.</p>
+          <div class="stack">
+            <div class="card">
+              <div class="card-title"><h3>Sound field</h3></div>
+              <canvas id="spatialRadar" class="spatial-radar" aria-label="Spatial audio position"></canvas>
+              <p class="hint" style="margin-top:10px">The dot is the source; the ring in the middle is your head. 8D presets rotate it continuously.</p>
+            </div>
+            <div class="card">
+              <div class="card-title"><h3>Hear it</h3></div>
+              <div class="stack">
+                <button class="btn btn-primary" type="button" id="soundPreview"><span class="ico-wrap" data-icon="play"></span>Preview effect</button>
+                <button class="btn" type="button" id="soundReset"><span class="ico-wrap" data-icon="refresh"></span>Reset to original</button>
+                <button class="btn btn-ghost" type="button" data-view="equalizer">Open equalizer</button>
+              </div>
+              <p class="hint" style="margin-top:12px">Effects need CORS-enabled audio. Local files and most direct links work; a blocked host is reported above.</p>
+            </div>
           </div>
         </div>
       </section>
@@ -433,7 +480,7 @@
           </div>
           <div class="fine">
             <span>© <span id="year">2026</span> WavePlay. Built by <a href="https://github.com/process-killed" rel="noopener" target="_blank" style="display:inline">process-killed</a>.</span>
-            <span>Version 1.2.0 · build 2026-12-17</span>
+            <span>Version 1.3.0 · build 2026-12-17</span>
           </div>
         </div>
       </footer>
@@ -498,11 +545,12 @@
   <button type="button" data-view="home" class="active"><span class="ico-wrap" data-icon="home"></span><span>Home</span></button>
   <button type="button" data-view="library"><span class="ico-wrap" data-icon="music"></span><span>Library</span></button>
   <button type="button" data-view="playlists"><span class="ico-wrap" data-icon="list"></span><span>Playlists</span></button>
-  <button type="button" data-view="spatial"><span class="ico-wrap" data-icon="headphones"></span><span>3D</span></button>
+  <button type="button" data-view="spatial"><span class="ico-wrap" data-icon="headphones"></span><span>Lab</span></button>
   <button type="button" data-view="settings"><span class="ico-wrap" data-icon="settings"></span><span>Settings</span></button>
 </nav>
 
 <!-- ================= FULL PLAYER ================= -->
+<div class="fp-backdrop" id="fpBackdrop" hidden></div>
 <div class="fullplayer" id="fullplayer" aria-hidden="true" role="dialog" aria-label="Now playing">
   <div class="fp-head">
     <button class="icon-btn" type="button" data-action="collapse" aria-label="Close full player"><span class="ico-wrap" data-icon="chev-down"></span></button>
@@ -559,6 +607,6 @@
   </div>
 </noscript>
 
-<script type="module" src="src/app.js?v=1.2.0"></script>
+<script type="module" src="src/app.js?v=1.3.0"></script>
 </body>
 </html>

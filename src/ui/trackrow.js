@@ -4,12 +4,11 @@ import { fmtTime, prettyHost } from "../core/format.js";
 import { library } from "../library/library.js";
 import { player } from "../player/player.js";
 import { icon } from "./icons.js";
+import { coverMarkup } from "./cover.js";
 import { toast, modal, confirmDialog } from "./feedback.js";
 
 export function artMarkup(track, size = 44) {
-  const url = library.artUrl(track);
-  if (url) return `<img src="${url}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async">`;
-  return icon("music");
+  return coverMarkup(track, { size });
 }
 
 export function trackRow(track, { index = 0, playlistId = null, showIndex = true, draggable = false } = {}) {
