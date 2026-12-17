@@ -305,7 +305,7 @@ body.dragging .dropzone { border-color: var(--accent); }
   min-height: 230px;
 }
 .eq-band { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: 1 0 auto; }
-.eq-band input[type="range"] { writing-mode: vertical-lr; direction: rtl; width: 24px; height: 150px; }
+.eq-band input[type="range"] { writing-mode: vertical-lr; direction: rtl; width: 26px; height: 150px; }
 .eq-band .eq-freq { font-size: 0.7rem; color: var(--muted-2); font-variant-numeric: tabular-nums; }
 .eq-band .eq-val { font-size: 0.68rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .eq-preset-list { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -668,7 +668,7 @@ kbd {
   .sidebar-foot .btn { padding: 0; width: 44px; height: 44px; justify-content: center; }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 760px) {
   :root { --player-h: 70px; }
   #app, #app.with-queue { grid-template-columns: minmax(0, 1fr); }
   .sidebar, .queue-panel { display: none !important; }
@@ -702,8 +702,11 @@ kbd {
   .track-row { grid-template-columns: 24px 40px minmax(0, 1fr) auto; gap: 8px; padding: 8px 6px; }
   .track-art { width: 40px; height: 40px; }
   .track-dur { display: none; }
-  .eq-bands { min-height: 200px; }
-  .eq-band input[type="range"] { height: 120px; }
+  .eq-bands { min-height: 190px; gap: 2px; padding: 14px 2px 4px; }
+  .eq-band { flex: 1 1 0; min-width: 0; padding: 4px 0; }
+  .eq-band input[type="range"] { height: 118px; width: 20px; }
+  .eq-band .eq-freq { font-size: 0.62rem; }
+  .eq-band .eq-val { font-size: 0.6rem; }
   #toasts { bottom: calc(var(--player-h) + 58px + 16px + env(safe-area-inset-bottom, 0px)); }
   .modal { padding: 18px; border-radius: 18px; }
 }
@@ -713,7 +716,7 @@ kbd {
   .url-form .btn { width: 100%; }
 }
 
-@media (min-width: 901px) {
+@media (min-width: 761px) {
   .mobilenav, .fullplayer { display: none !important; }
 }
 
@@ -843,7 +846,7 @@ body.is-playing .fp-art { box-shadow: 0 30px 80px -40px color-mix(in srgb, var(-
 .eq-band:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
 
 /* mobile queue sheet — makes the queue button usable on phones */
-@media (max-width: 900px) {
+@media (max-width: 760px) {
   #app.with-queue .queue-panel {
     display: flex !important;
     position: fixed;
@@ -874,3 +877,139 @@ body.is-playing .fp-art { box-shadow: 0 30px 80px -40px color-mix(in srgb, var(-
 
 /* rounded focus ring on full-width sliders */
 .pb-seek:focus-visible, .embed-seek:focus-visible { outline-offset: 4px; border-radius: 99px; }
+
+/* ================= 1.2 — layout refinement ================= */
+
+/* comfortable hit areas on touch without changing the visual size */
+@media (hover: none), (max-width: 900px) {
+  .switch { position: relative; }
+  .switch::before { content: ""; position: absolute; inset: -11px -8px; }
+  .icon-btn.sm { width: 36px; height: 36px; }
+  .icon-btn.sm .ico { width: 18px; height: 18px; }
+  .chip { min-height: 38px; }
+  .track-actions .icon-btn.sm { width: 38px; height: 38px; }
+}
+
+/* accent swatches get a bigger target on touch */
+@media (max-width: 900px) {
+  .setting-row .s-control button[aria-label^="Accent"] { width: 32px !important; height: 32px !important; }
+}
+
+/* very wide screens: keep line lengths and lists readable */
+@media (min-width: 1500px) {
+  .view { max-width: 1480px; margin-inline: auto; width: 100%; }
+  .topbar { padding-inline: 28px; }
+}
+@media (min-width: 1900px) {
+  :root { --sidebar-w: 292px; --queue-w: 380px; }
+  .view { max-width: 1620px; }
+}
+
+/* tablet: two comfortable columns for cards, roomier rows */
+@media (min-width: 700px) and (max-width: 1024px) {
+  .pl-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .track-row { grid-template-columns: 26px 46px minmax(0, 1fr) auto auto; }
+}
+
+/* the full player keeps its controls centred on laptops */
+@media (min-width: 761px) and (max-height: 780px) {
+  .fp-art { width: min(46vw, 260px); margin: 4px auto 12px; }
+  .fp-info { margin-bottom: 10px; }
+  .fullplayer { padding-top: 10px; }
+}
+
+/* settings rows stack their control under the label on narrow screens */
+@media (max-width: 560px) {
+  .setting-row { flex-wrap: wrap; gap: 10px; }
+  .setting-row .s-control { width: 100%; justify-content: flex-start; }
+  .setting-row .s-control .seg { width: 100%; }
+  .setting-row .s-control .seg button { flex: 1 1 auto; }
+}
+
+/* ================= 1.2 — page skeleton & spacing ================= */
+
+/* keep the footer at the bottom of short pages (library, playlists, eq…) */
+.main-col { min-height: 100vh; min-height: 100dvh; }
+#main { display: flex; flex-direction: column; flex: 1 1 auto; }
+.view.active { flex: 1 0 auto; }
+.view .site-footer { margin-top: auto; }
+
+/* visualizer note spacing */
+.viz-note { margin: 10px 0 0; }
+
+/* radar stays a square even in a wide card */
+.spatial-radar { max-width: 340px; margin-inline: auto; }
+
+/* home: tighter action grid on phones */
+@media (max-width: 640px) {
+  .hero-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .hero-actions .btn { width: 100%; justify-content: center; }
+  .hero-actions .btn-ghost { grid-column: 1 / -1; }
+}
+@media (max-width: 460px) {
+  .url-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .url-form .searchbox { grid-column: 1 / -1; }
+  .url-form .btn { width: 100%; min-height: 46px; }
+}
+
+/* library toolbar: tidy grouping on tablets */
+@media (min-width: 561px) and (max-width: 1024px) {
+  #view-library .row.wrap > .grow { flex-basis: 100%; height: 0; }
+}
+
+@media (min-width: 700px) {
+  .eq-band input[type="range"] { height: 170px; }
+  .eq-bands { min-height: 250px; }
+}
+
+/* touch: every control at least ~38px tall */
+@media (hover: none), (max-width: 760px) {
+  .btn-sm { min-height: 38px; }
+  .seg button { min-height: 38px; }
+  .setting-row .s-control button[aria-label^="Accent"] { width: 36px !important; height: 36px !important; }
+  .switch { height: 28px; width: 46px; }
+  .switch::after { width: 22px; height: 22px; }
+  .switch[aria-checked="true"]::after { transform: translateX(18px); }
+  .lib-toolbar .btn, #view-library .btn-sm { min-height: 38px; }
+  input[type="range"] { height: 30px; }
+}
+
+/* library toolbar: predictable rows on phones and tablets */
+@media (max-width: 900px) {
+  #libToolbar { display: flex; flex-wrap: wrap; align-items: center; }
+  #libToolbar .grow { display: none; }
+  #libToolbar > .btn, #libToolbar > label.btn { flex: 1 1 30%; justify-content: center; }
+  #libToolbar .seg { flex: 1 1 100%; justify-content: space-between; }
+  #libToolbar .seg button { flex: 1 1 auto; }
+  #libToolbar #libSearch { flex: 1 1 100%; max-width: none; }
+  #libToolbar #libSort { flex: 1 1 62%; max-width: none; }
+  #libToolbar #libClear { flex: 1 1 30%; justify-content: center; }
+}
+
+/* player bar: keep every control on one line from tablet to small laptop */
+@media (min-width: 761px) and (max-width: 1120px) {
+  .playerbar {
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 1.1fr) auto;
+    gap: 10px;
+    padding: 0 12px;
+  }
+  .pb-right [data-action="ab"], .pb-right [data-action="sleep"] { display: none; }
+  .pb-right .speed-btn { min-width: 40px; }
+  .volume-wrap input[type="range"] { width: 58px; }
+  .pb-art { width: 46px; height: 46px; }
+  .pb-title, .pb-sub { max-width: 22ch; }
+  .pb-time { min-width: 32px; font-size: 0.7rem; }
+}
+
+/* very narrow phones (320–380px): single column, tighter padding */
+@media (max-width: 380px) {
+  .view { padding: 14px 10px 8px; }
+  .hero { padding: 18px 14px; }
+  .url-form { grid-template-columns: 1fr; }
+  .url-form .btn { width: 100%; }
+  .hero-actions { grid-template-columns: 1fr; }
+  .hero-actions .btn-ghost { grid-column: auto; }
+  .topbar { padding: 10px 10px; gap: 6px; }
+  .topbar-actions { gap: 0; }
+}
+.url-form > *, .hero-actions > *, .searchbox, .searchbox input, #libToolbar > * { min-width: 0; }

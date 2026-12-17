@@ -345,7 +345,7 @@ export function initPlayerUI() {
   if (trackArea) {
     trackArea.addEventListener("click", (ev) => {
       if (ev.target.closest("[data-action]")) return;
-      if (window.innerWidth <= 900) openFullPlayer();
+      if (window.innerWidth <= 760) openFullPlayer();
     });
   }
 

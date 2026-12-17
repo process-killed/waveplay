@@ -5,7 +5,7 @@
 WavePlay is a complete, production-ready audio player that runs entirely in the browser. No backend, no accounts, no database, no API keys, no uploads. Local files and direct audio URLs are played, organised, equalised, visualised and embedded — all on the user's device.
 
 - **SEO title:** WavePlay – Free Online Audio Player | Play MP3, Music & Audio Links
-- **Version:** 1.1.0 (build 2026-12-17)
+- **Version:** 1.2.0 (build 2026-12-17)
 - **Stack:** HTML5, modern CSS, vanilla ES modules, Web Audio API, IndexedDB, Service Worker, Web App Manifest
 - **Deployment:** any static host (Cloudflare Pages, GitHub Pages, Netlify, S3, nginx)
 
@@ -162,7 +162,7 @@ No accounts, no analytics, no tracking, no uploads, no third-party runtime servi
 | Safari iOS 16+ | ✅ | ✅ (after gesture) | ✅ (Share → Add to Home Screen) | No folder import, no install prompt |
 | Samsung Internet | ✅ | ✅ | ✅ | — |
 
-Tested in this repository's 1.1.0 build with headless Chromium: equalizer band application (`[7,6,4,2,0,-1,-1,0,0,1]` reaching the live graph), 3D orbit (panner X moving 1.02 → 2.18 while playing), drag-seek to 75% landing at 12.6 s of a 16 s file, click-seek to 25%, the mobile queue sheet, and all seven views. Original coverage: sample playback, URL playback, seek, equalizer graph creation, queue, playlists, settings, `/play`, `/embed`, embed generator, tools (16 panels) and a 360×800 mobile layout with no horizontal overflow.
+Tested in this repository's 1.2.0 build with headless Chromium: equalizer band application (`[7,6,4,2,0,-1,-1,0,0,1]` reaching the live graph), 3D orbit (panner X moving 1.02 → 2.18 while playing), drag-seek to 75% landing at 12.6 s of a 16 s file, click-seek to 25%, the mobile queue sheet, and all seven views. Original coverage: sample playback, URL playback, seek, equalizer graph creation, queue, playlists, settings, `/play`, `/embed`, embed generator, tools (16 panels) and a 360×800 mobile layout with no horizontal overflow.
 
 ---
 

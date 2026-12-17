@@ -153,7 +153,7 @@ export class Visualizer {
     for (let i = 0; i < n; i++) {
       const idx = Math.floor((i / n) ** 1.6 * (this.freq.length * 0.62));
       const v = this.analyser ? this.freq[idx] / 255 : 0.08 + Math.abs(Math.sin(this._t * 2 + i * 0.4)) * 0.1;
-      const bh = Math.max(2, Math.min(1, (v ** 0.72) * this.sensitivity * 1.35) * h * 0.86);
+      const bh = Math.max(2, Math.min(1, (v ** 0.55) * this.sensitivity * 1.9) * h * 0.86);
       const x = i * gap + (gap - bw) / 2;
       const r = Math.min(bw / 2, 4);
       c.globalAlpha = 0.9;
@@ -176,7 +176,7 @@ export class Visualizer {
       const idx = Math.floor((i / n) ** 1.4 * (this.freq.length * 0.6));
       const v = this.analyser ? this.freq[idx] / 255 : 0.06;
       const x = (i / n) * w;
-      const y = h - Math.min(1, (v ** 0.72) * this.sensitivity * 1.3) * h * 0.9;
+      const y = h - Math.min(1, (v ** 0.55) * this.sensitivity * 1.8) * h * 0.9;
       c.lineTo(x, y);
     }
     c.lineTo(w, h);
@@ -230,7 +230,7 @@ export class Visualizer {
       const a = (i / n) * Math.PI * 2 - Math.PI / 2;
       const idx = Math.floor((i / n) * (this.freq.length * 0.55));
       const v = this.analyser ? this.freq[idx] / 255 : 0.08 + Math.abs(Math.sin(this._t + i * 0.3)) * 0.06;
-      const len = base * 0.22 + Math.min(1, (v ** 0.72) * this.sensitivity * 1.3) * base * 0.9;
+      const len = base * 0.22 + Math.min(1, (v ** 0.55) * this.sensitivity * 1.8) * base * 0.9;
       c.beginPath();
       c.moveTo(cx + Math.cos(a) * base, cy + Math.sin(a) * base);
       c.lineTo(cx + Math.cos(a) * (base + len), cy + Math.sin(a) * (base + len));

@@ -8,7 +8,6 @@ import { sampleAudio } from "../core/paths.js";
 import { icon } from "./icons.js";
 import { toast, confirmDialog, promptDialog, modal, errorPanel } from "./feedback.js";
 import { trackRow, setCurrentList, openTrackMenu, playFromList } from "./trackrow.js";
-import { openFullPlayer } from "./playerbar.js";
 
 let libTab = "all";
 let libQuery = "";
@@ -110,7 +109,6 @@ async function playUrlFromHome(raw) {
   for (const w of res.info.warnings || []) toast(w, { type: "info", timeout: 7000 });
   const label = res.info.format ? res.info.format.label : "audio";
   toast(`Playing ${label}${res.info.corsOk ? "" : " (no CORS — EQ and visualizer unavailable)"}`, { type: "ok", timeout: 3200 });
-  if (window.innerWidth <= 900) openFullPlayer();
 }
 
 export function initHome() {
