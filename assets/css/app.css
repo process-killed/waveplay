@@ -1168,3 +1168,17 @@ body.is-playing .fp-art { box-shadow: 0 30px 80px -40px color-mix(in srgb, var(-
 @media (max-width: 760px) {
   .lib-tip { display: none; }
 }
+
+/* footer: an inset panel that can never hug the window edge */
+.main-col .site-footer {
+  margin: 32px 24px 0;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 18px 18px 0 0;
+  background: color-mix(in srgb, var(--card) 55%, transparent);
+  padding: 20px 22px 14px;
+}
+.main-col .site-footer .page-wrap { width: 100%; max-width: none; margin: 0; padding: 0; }
+@media (max-width: 760px) {
+  .main-col .site-footer { margin: 24px 12px 0; padding: 16px 14px 12px; border-radius: 14px 14px 0 0; }
+}

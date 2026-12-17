@@ -1,4 +1,4 @@
-// WavePlay — embed generator: build a player URL, live preview and iframe code.
+// WavePlay — embed generator v2: playlist URLs, 5 layouts, live preview, code.
 import { $, el, copyText, debounce } from "../core/dom.js";
 import { safeHttpUrl } from "../core/format.js";
 import { injectSprite, hydrateIcons, icon } from "../ui/icons.js";
@@ -7,58 +7,84 @@ import { ROOT } from "../core/paths.js";
 
 const DEFAULTS = {
   layout: "compact", theme: "dark", accent: "#8b7cff", art: true, info: true, wave: false,
-  autoplay: false, loop: false, volume: 0.9, dl: true, transparent: false, radius: 16, width: 100, height: 180,
+  progress: true, share: false, powered: true, autoplay: false, loop: false, dl: true,
+  transparent: false, radius: 16, width: 100, height: 180, volume: 90, speed: "1", start: 0,
 };
 
 let state = { ...DEFAULTS };
 
 const embedBase = () => new URL("embed/", ROOT).href;
 
+const TOGGLES = ["genArt", "genInfo", "genWave", "genProgress", "genShare", "genPowered", "genAutoplay", "genLoop", "genDl", "genTransparent"];
+const FIELDS = ["genLayout", "genTheme", "genAccent", "genVolume", "genRadius", "genWidth", "genHeight", "genSpeed", "genStart", "genTitle"];
+
+const isOn = (id) => $(`#${id}`)?.getAttribute("aria-checked") === "true";
+
 function readForm() {
   state.layout = $("#genLayout").value;
   state.theme = $("#genTheme").value;
   state.accent = $("#genAccent").value;
-  state.art = $("#genArt").getAttribute("aria-checked") === "true";
-  state.info = $("#genInfo").getAttribute("aria-checked") === "true";
-  state.wave = $("#genWave").getAttribute("aria-checked") === "true";
-  state.autoplay = $("#genAutoplay").getAttribute("aria-checked") === "true";
-  state.loop = $("#genLoop").getAttribute("aria-checked") === "true";
-  state.dl = $("#genDl").getAttribute("aria-checked") === "true";
-  state.transparent = $("#genTransparent").getAttribute("aria-checked") === "true";
-  state.volume = Number($("#genVolume").value) / 100;
+  state.art = isOn("genArt");
+  state.info = isOn("genInfo");
+  state.wave = isOn("genWave");
+  state.progress = isOn("genProgress");
+  state.share = isOn("genShare");
+  state.powered = isOn("genPowered");
+  state.autoplay = isOn("genAutoplay");
+  state.loop = isOn("genLoop");
+  state.dl = isOn("genDl");
+  state.transparent = isOn("genTransparent");
+  state.volume = Number($("#genVolume").value);
   state.radius = Number($("#genRadius").value);
   state.width = Math.max(200, Number($("#genWidth").value) || 100);
   state.height = Math.max(90, Number($("#genHeight").value) || 180);
+  state.speed = $("#genSpeed").value;
+  state.start = Math.max(0, Number($("#genStart").value) || 0);
+  state.title = $("#genTitle").value.trim();
+}
+
+function urls() {
+  return $("#genUrl").value
+    .split(/[\n,]+/)
+    .map((s) => safeHttpUrl(s.trim()))
+    .filter(Boolean)
+    .slice(0, 20);
 }
 
 function buildUrl() {
-  const raw = $("#genUrl").value.trim();
-  const url = safeHttpUrl(raw);
+  const list = urls();
   const params = new URLSearchParams();
-  if (url) params.set("url", url.href);
+  if (list.length > 1) params.set("urls", list.map((u) => u.href).join("|"));
+  else if (list.length === 1) params.set("url", list[0].href);
   params.set("layout", state.layout);
   params.set("theme", state.theme);
   params.set("accent", state.accent);
   params.set("art", state.art ? "1" : "0");
   params.set("info", state.info ? "1" : "0");
   params.set("wave", state.wave ? "1" : "0");
+  params.set("progress", state.progress ? "1" : "0");
+  params.set("share", state.share ? "1" : "0");
+  params.set("powered", state.powered ? "1" : "0");
   params.set("autoplay", state.autoplay ? "1" : "0");
   params.set("loop", state.loop ? "1" : "0");
   params.set("dl", state.dl ? "1" : "0");
   params.set("transparent", state.transparent ? "1" : "0");
-  params.set("volume", state.volume.toFixed(2));
+  params.set("volume", (state.volume / 100).toFixed(2));
   params.set("radius", String(state.radius));
-  return { href: `${embedBase()}?${params.toString()}`, valid: !!url };
+  if (state.speed !== "1") params.set("speed", state.speed);
+  if (state.start > 0) params.set("start", String(state.start));
+  if (state.title) params.set("title", state.title);
+  return { href: `${embedBase()}?${params.toString()}`, valid: list.length > 0, count: list.length };
 }
 
 function iframeCode(src) {
   const w = state.width >= 100 ? "100%" : `${state.width}px`;
-  return `<iframe src="${src}" width="${w}" height="${state.height}" allow="autoplay" loading="lazy" title="WavePlay audio player" style="border:0;border-radius:${state.radius}px;max-width:100%;"></iframe>`;
+  return `<iframe src="${src}" width="${w}" height="${state.height}" allow="autoplay; encrypted-media" loading="lazy" title="WavePlay audio player" style="border:0;border-radius:${state.radius}px;max-width:100%;"></iframe>`;
 }
 
 function update() {
   readForm();
-  const { href, valid } = buildUrl();
+  const { href, valid, count } = buildUrl();
   const frame = $("#genPreviewFrame");
   if (frame) {
     frame.src = href;
@@ -67,36 +93,72 @@ function update() {
     frame.style.borderRadius = `${state.radius}px`;
   }
   const code = $("#genCode");
-  if (code) code.value = valid ? iframeCode(href) : "Paste a valid audio URL to generate embed code.";
+  if (code) code.value = valid ? iframeCode(href) : "Paste at least one valid audio URL to generate embed code.";
   const direct = $("#genDirect");
   if (direct) direct.textContent = valid ? href : "—";
   const warn = $("#genWarn");
-  if (warn) {
-    warn.hidden = valid;
-  }
+  if (warn) warn.hidden = valid;
   const summary = $("#genSummary");
   if (summary) {
     summary.textContent = valid
-      ? `${state.layout} · ${state.theme} · ${state.height}px tall · artwork ${state.art ? "on" : "off"} · waveform ${state.wave ? "on" : "off"}`
+      ? `${count} track${count === 1 ? "" : "s"} · ${state.layout} · ${state.theme} · ${state.height}px tall`
       : "Waiting for an audio URL";
   }
 }
 
-const updateSoon = debounce(update, 260);
+const updateSoon = debounce(update, 240);
+
+function setToggle(id, on) {
+  const n = $(`#${id}`);
+  if (n) n.setAttribute("aria-checked", on ? "true" : "false");
+}
+
+const EMBED_PRESETS = {
+  compact: { layout: "compact", height: 180, art: true, info: true, wave: false, progress: true, radius: 16, transparent: false, powered: true, dl: true },
+  podcast: { layout: "bar", height: 96, art: true, info: true, wave: false, progress: true, radius: 10, transparent: false, powered: true, dl: false },
+  floating: { layout: "bubble", height: 260, art: true, info: true, wave: false, progress: true, radius: 24, transparent: true, powered: false, dl: false },
+  wide: { layout: "full", height: 210, art: true, info: true, wave: true, progress: true, radius: 20, transparent: false, powered: true, dl: true },
+};
+
+function applyEmbedPreset(name) {
+  const p = EMBED_PRESETS[name];
+  if (!p) return;
+  $("#genLayout").value = p.layout;
+  $("#genHeight").value = String(p.height);
+  $("#genRadius").value = String(p.radius);
+  setToggle("genArt", p.art);
+  setToggle("genInfo", p.info);
+  setToggle("genWave", p.wave);
+  setToggle("genProgress", p.progress);
+  setToggle("genDl", p.dl);
+  setToggle("genPowered", p.powered);
+  setToggle("genTransparent", p.transparent);
+  update();
+  toast(`Preset: ${name}`, { timeout: 1500 });
+}
 
 function resetAll() {
   $("#genUrl").value = "";
   $("#genLayout").value = DEFAULTS.layout;
   $("#genTheme").value = DEFAULTS.theme;
   $("#genAccent").value = DEFAULTS.accent;
-  $("#genVolume").value = String(DEFAULTS.volume * 100);
+  $("#genVolume").value = String(DEFAULTS.volume);
   $("#genRadius").value = String(DEFAULTS.radius);
   $("#genWidth").value = String(DEFAULTS.width);
   $("#genHeight").value = String(DEFAULTS.height);
-  for (const [id, val] of [["genArt", true], ["genInfo", true], ["genWave", false], ["genAutoplay", false], ["genLoop", false], ["genDl", true], ["genTransparent", false]]) {
-    const n = $(`#${id}`);
-    if (n) n.setAttribute("aria-checked", val ? "true" : "false");
-  }
+  $("#genSpeed").value = DEFAULTS.speed;
+  $("#genStart").value = String(DEFAULTS.start);
+  $("#genTitle").value = "";
+  setToggle("genArt", DEFAULTS.art);
+  setToggle("genInfo", DEFAULTS.info);
+  setToggle("genWave", DEFAULTS.wave);
+  setToggle("genProgress", DEFAULTS.progress);
+  setToggle("genShare", DEFAULTS.share);
+  setToggle("genPowered", DEFAULTS.powered);
+  setToggle("genAutoplay", DEFAULTS.autoplay);
+  setToggle("genLoop", DEFAULTS.loop);
+  setToggle("genDl", DEFAULTS.dl);
+  setToggle("genTransparent", DEFAULTS.transparent);
   state = { ...DEFAULTS };
   update();
   toast("Embed settings reset", { type: "ok", timeout: 1800 });
@@ -109,7 +171,7 @@ function boot() {
   const preset = new URLSearchParams(location.search).get("url");
   if (preset) $("#genUrl").value = preset;
 
-  for (const id of ["genLayout", "genTheme", "genAccent", "genVolume", "genRadius", "genWidth", "genHeight"]) {
+  for (const id of FIELDS) {
     const n = $(`#${id}`);
     if (!n) continue;
     n.addEventListener("input", updateSoon);
@@ -117,7 +179,7 @@ function boot() {
   }
   $("#genUrl").addEventListener("input", updateSoon);
 
-  for (const id of ["genArt", "genInfo", "genWave", "genAutoplay", "genLoop", "genDl", "genTransparent"]) {
+  for (const id of TOGGLES) {
     const n = $(`#${id}`);
     if (!n) continue;
     n.addEventListener("click", () => {
@@ -125,6 +187,10 @@ function boot() {
       updateSoon();
     });
   }
+
+  document.querySelectorAll("[data-preset-embed]").forEach((b) => {
+    b.addEventListener("click", () => applyEmbedPreset(b.dataset.presetEmbed));
+  });
 
   $("#genCopyCode").addEventListener("click", async () => {
     const ok = await copyText($("#genCode").value);

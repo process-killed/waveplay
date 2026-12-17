@@ -1,7 +1,7 @@
 /* WavePlay service worker — app shell caching, honest offline behaviour.
  * Never caches remote audio, range requests, or non-GET traffic.
  */
-const VERSION = "waveplay-v1.3.0";
+const VERSION = "waveplay-v1.4.0";
 const PRECACHE = [
   "./",
   "./.nojekyll",
