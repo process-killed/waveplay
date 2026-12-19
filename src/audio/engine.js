@@ -381,11 +381,15 @@ export class AudioEngine extends EventTarget {
       const loIn = ctx.createGain();
       const shaper = ctx.createWaveShaper();
       shaper.curve = this._crushCurve(0.9);
-      shaper.oversample = "none";           // "2x" adds aliasing artefacts on cheap CPUs
+      shaper.oversample = "2x";            // smooths the quantiser so it does not alias
       const tone = ctx.createBiquadFilter();
       tone.type = "lowpass";
       tone.frequency.value = 12000;
       tone.Q.value = 0.6;
+      const smooth = ctx.createBiquadFilter();
+      smooth.type = "lowpass";
+      smooth.frequency.value = 8500;
+      smooth.Q.value = 0.4;
       const loWet = ctx.createGain(); loWet.gain.value = 0;
       const loSum = ctx.createGain();
 
@@ -421,7 +425,7 @@ export class AudioEngine extends EventTarget {
       tail.connect(eqOut);
 
       eqOut.connect(loDry); loDry.connect(loSum);
-      eqOut.connect(loIn); loIn.connect(shaper); shaper.connect(tone); tone.connect(loWet); loWet.connect(loSum);
+      eqOut.connect(loIn); loIn.connect(shaper); shaper.connect(smooth); smooth.connect(tone); tone.connect(loWet); loWet.connect(loSum);
 
       loSum.connect(spDry); spDry.connect(spSum);
       loSum.connect(spIn); spIn.connect(panner); panner.connect(spWet); spWet.connect(spSum);
@@ -435,7 +439,7 @@ export class AudioEngine extends EventTarget {
 
       this.nodes = {
         source, preamp, bands, eqOut,
-        loDry, loIn, shaper, tone, loWet, loSum,
+        loDry, loIn, shaper, smooth, tone, loWet, loSum,
         spDry, spIn, panner, spWet, spSum,
         dry, wetSend, convolver, wet, analyser, stereo, master,
       };
@@ -572,18 +576,46 @@ export class AudioEngine extends EventTarget {
     const ctx = this.ctx;
     const l = this.lofi;
     if (!ctx || !l || l.crackleSrc) return;
-    const len = Math.floor(ctx.sampleRate * 2);
+    const seconds = 6;
+    const len = Math.floor(ctx.sampleRate * seconds);
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
     const data = buf.getChannelData(0);
+
+    // soft, low-passed hiss (not white noise)
+    let last = 0;
     for (let i = 0; i < len; i++) {
-      data[i] = Math.random() < 0.0016 ? (Math.random() * 2 - 1) * 0.9 : (Math.random() * 2 - 1) * 0.02;
+      const white = Math.random() * 2 - 1;
+      last = last * 0.965 + white * 0.035;
+      data[i] = last * 0.45;
     }
+    // sparse, very soft ticks with a short decay envelope
+    const gap = () => Math.floor(ctx.sampleRate * (0.18 + Math.random() * 0.55));
+    for (let t = gap(); t < len - 400; t += gap()) {
+      const amp = 0.05 + Math.random() * 0.07;
+      const dur = Math.floor(ctx.sampleRate * 0.003);
+      for (let k = 0; k < dur; k++) {
+        data[t + k] += amp * Math.exp(-k / (dur * 0.4)) * (Math.random() * 2 - 1);
+      }
+    }
+    // fade the loop edges so the repeat never clicks
+    const fade = Math.floor(ctx.sampleRate * 0.03);
+    for (let i = 0; i < fade; i++) {
+      const g = i / fade;
+      data[i] *= g;
+      data[len - 1 - i] *= g;
+    }
+
     const src = ctx.createBufferSource();
     src.buffer = buf;
     src.loop = true;
+    const lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 3000;
+    lp.Q.value = 0.3;
     const g = ctx.createGain();
     g.gain.value = 0;
-    src.connect(g);
+    src.connect(lp);
+    lp.connect(g);
     g.connect(this.nodes.loSum);
     try { src.start(); } catch { /* ignore */ }
     l.crackleSrc = src;
@@ -593,7 +625,7 @@ export class AudioEngine extends EventTarget {
   _setCrackle(on) {
     const l = this.lofi;
     if (!l || !l.crackleGain) return;
-    this._ramp(l.crackleGain.gain, on ? l.crackle * 0.5 : 0, 0.15);
+    this._ramp(l.crackleGain.gain, on ? l.crackle * 0.12 : 0, 0.25);
   }
 
   /* ---------------- reverb ---------------- */

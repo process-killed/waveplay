@@ -1327,3 +1327,35 @@ body:not(.has-track) #toasts { bottom: 26px; }
 @media (max-width: 760px) {
   .studio-frame { height: calc(100dvh - 210px); min-height: 420px; border-radius: 12px; }
 }
+
+/* ================= Sound Lab layout (panel-first) ================= */
+.sound-card-block { display: flex; flex-direction: column; gap: 12px; padding: 14px; }
+.fx-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.fx-ico {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 9px; flex: 0 0 auto;
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  color: var(--accent);
+}
+.fx-titles { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.fx-titles strong { font-size: 0.94rem; font-weight: 600; }
+.fx-titles span { font-size: 0.76rem; color: var(--muted-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fx-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 10px 16px; }
+.fx-controls .label { font-size: 0.68rem; margin-bottom: 3px; }
+.sound-card-block .eq-preset-list { gap: 6px; }
+.sound-card-block .chip { font-size: 0.78rem; padding: 5px 10px; min-height: 32px; }
+.sound-card-block .spatial-radar { max-width: 100%; }
+
+/* the panel is narrow: one column, tighter cards */
+.fp-embedded .sound-fine { grid-template-columns: 1fr !important; gap: 12px; }
+.fp-embedded .sound-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.fp-embedded .sound-card { padding: 10px 12px; gap: 3px; }
+.fp-embedded .sound-card strong { font-size: 0.85rem; }
+.fp-embedded .sound-desc {
+  font-size: 0.72rem; line-height: 1.3; color: var(--muted);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.fp-embedded .sound-icon { width: 24px; height: 24px; border-radius: 7px; }
+
+/* toasts must not sit on top of an open panel */
+body:has(.fp-panel:not([hidden])) #toasts { bottom: 18px; }

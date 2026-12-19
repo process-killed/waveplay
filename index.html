@@ -24,9 +24,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/css/base.css?v=1.7.0">
-<link rel="stylesheet" href="assets/css/app.css?v=1.7.0">
-<link rel="stylesheet" href="assets/css/pages.css?v=1.7.0">
+<link rel="stylesheet" href="assets/css/base.css?v=1.8.0">
+<link rel="stylesheet" href="assets/css/app.css?v=1.8.0">
+<link rel="stylesheet" href="assets/css/pages.css?v=1.8.0">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -361,72 +361,65 @@
 
         <div class="sound-fine" id="soundFine">
           <div class="stack">
-            <div class="card">
-              <div class="row-between" style="margin-bottom:12px">
-                <div class="row" style="gap:9px">
-                  <span class="ico-wrap" data-icon="wave"></span>
-                  <div>
-                    <div class="s-label">Lo-Fi</div>
-                    <div class="s-desc">Bitcrush, rolled-off highs and vinyl crackle.</div>
-                  </div>
+            <div class="card sound-card-block">
+              <div class="fx-head">
+                <span class="fx-ico" data-icon="wave"></span>
+                <div class="fx-titles">
+                  <strong>Lo-Fi</strong>
+                  <span>Bitcrush, tone and vinyl texture</span>
                 </div>
                 <button class="switch" type="button" role="switch" id="lofiEnable" aria-checked="false" aria-label="Enable lo-fi"></button>
               </div>
-              <div class="grid grid-3">
+              <div class="fx-controls">
                 <div><div class="label">Crush</div><input type="range" id="lofiCrush" min="0" max="100" step="1" value="60" aria-label="Bitcrush amount"></div>
                 <div><div class="label">Tone</div><input type="range" id="lofiTone" min="400" max="12000" step="100" value="4200" aria-label="Lo-fi tone"></div>
                 <div><div class="label">Crackle</div><input type="range" id="lofiCrackle" min="0" max="100" step="1" value="20" aria-label="Vinyl crackle"></div>
               </div>
             </div>
 
-            <div class="card">
-              <div class="row-between" style="margin-bottom:12px">
-                <div class="row" style="gap:9px">
-                  <span class="ico-wrap" data-icon="sparkle"></span>
-                  <div>
-                    <div class="s-label">Reverb</div>
-                    <div class="s-desc">Convolution reverb built from a synthetic impulse.</div>
-                  </div>
+            <div class="card sound-card-block">
+              <div class="fx-head">
+                <span class="fx-ico" data-icon="sparkle"></span>
+                <div class="fx-titles">
+                  <strong>Reverb</strong>
+                  <span>Convolution space, built locally</span>
                 </div>
                 <span class="badge" id="reverbState">Off</span>
               </div>
-              <div class="eq-preset-list" id="reverbPresets" style="margin-bottom:12px"></div>
-              <div class="label">Wet mix</div>
-              <input type="range" id="reverbWet" min="0" max="100" step="1" value="25" aria-label="Reverb wet mix">
+              <div class="eq-preset-list" id="reverbPresets"></div>
+              <div>
+                <div class="label">Wet mix</div>
+                <input type="range" id="reverbWet" min="0" max="100" step="1" value="25" aria-label="Reverb wet mix">
+              </div>
             </div>
 
-            <div class="card">
-              <div class="row-between" style="margin-bottom:12px">
-                <div class="row" style="gap:9px">
-                  <span class="ico-wrap" data-icon="headphones"></span>
-                  <div>
-                    <div class="s-label">3D / 8D audio</div>
-                    <div class="s-desc">HRTF panner orbiting the source around your head.</div>
-                  </div>
+            <div class="card sound-card-block">
+              <div class="fx-head">
+                <span class="fx-ico" data-icon="headphones"></span>
+                <div class="fx-titles">
+                  <strong>3D / 8D audio</strong>
+                  <span>Orbit the sound around your head</span>
                 </div>
-                <div class="row" style="gap:8px">
-                  <span class="badge" id="spatialState">Off</span>
-                  <button class="switch" type="button" role="switch" id="spatialEnable" aria-checked="false" aria-label="Enable 3D audio"></button>
-                </div>
+                <button class="switch" type="button" role="switch" id="spatialEnable" aria-checked="false" aria-label="Enable 3D audio"></button>
               </div>
-              <div class="eq-preset-list" id="spatialPresets" style="margin-bottom:12px"></div>
-              <div class="grid grid-3">
+              <div class="eq-preset-list" id="spatialPresets"></div>
+              <div class="fx-controls">
                 <div><div class="label">Rotation</div><input type="range" id="spatialSpeed" min="0" max="0.4" step="0.01" value="0.09" aria-label="Rotation speed"></div>
                 <div><div class="label">Distance</div><input type="range" id="spatialRadius" min="0.5" max="5" step="0.1" value="2.4" aria-label="Distance"></div>
                 <div><div class="label">Height</div><input type="range" id="spatialHeight" min="-2" max="2" step="0.1" value="0" aria-label="Height"></div>
               </div>
-              <div class="notice error" id="spatialCorsNote" hidden style="margin-top:12px">
+              <div class="notice error" id="spatialCorsNote" hidden>
                 <span class="ico-wrap" data-icon="alert"></span>
-                <div><strong>This source can't be processed</strong><span>The audio host does not send CORS headers, so the Web Audio chain is bypassed for this track. Local files always work. Press <em>Preview</em> to hear the effects on a test sweep.</span></div>
+                <div><strong>This source can't be processed</strong><span>The host sends no CORS headers, so effects are bypassed for this track. Local files always work — press Preview to hear the chain.</span></div>
               </div>
             </div>
 
-            <div class="card">
-              <div class="row" style="gap:9px;margin-bottom:10px">
-                <span class="ico-wrap" data-icon="speed"></span>
-                <div>
-                  <div class="s-label">Speed</div>
-                  <div class="s-desc">0.75× to 1.5× quick picks — pitch preserved.</div>
+            <div class="card sound-card-block">
+              <div class="fx-head">
+                <span class="fx-ico" data-icon="speed"></span>
+                <div class="fx-titles">
+                  <strong>Speed</strong>
+                  <span>Pitch preserved</span>
                 </div>
               </div>
               <div class="eq-preset-list" id="speedChips"></div>
@@ -434,19 +427,23 @@
           </div>
 
           <div class="stack">
-            <div class="card">
-              <div class="card-title"><h3>Sound field</h3></div>
+            <div class="card sound-card-block">
+              <div class="fx-head">
+                <span class="fx-ico" data-icon="activity"></span>
+                <div class="fx-titles"><strong>Sound field</strong><span>Where the source sits</span></div>
+              </div>
               <canvas id="spatialRadar" class="spatial-radar" aria-label="Spatial audio position"></canvas>
-              <p class="hint" style="margin-top:10px">The dot is the source; the ring in the middle is your head. 8D presets rotate it continuously.</p>
             </div>
-            <div class="card">
-              <div class="card-title"><h3>Hear it</h3></div>
-              <div class="stack">
+            <div class="card sound-card-block">
+              <div class="fx-head">
+                <span class="fx-ico" data-icon="play"></span>
+                <div class="fx-titles"><strong>Hear it</strong><span>Six-second test sweep</span></div>
+              </div>
+              <div class="stack" style="gap:8px">
                 <button class="btn btn-primary" type="button" id="soundPreview"><span class="ico-wrap" data-icon="play"></span>Preview effect</button>
                 <button class="btn" type="button" id="soundReset"><span class="ico-wrap" data-icon="refresh"></span>Reset to original</button>
                 <button class="btn btn-ghost" type="button" data-action="fp-panel" data-panel="equalizer">Open equalizer</button>
               </div>
-              <p class="hint" style="margin-top:12px">Effects need CORS-enabled audio. Local files and most direct links work; a blocked host is reported above.</p>
             </div>
           </div>
         </div>
@@ -496,7 +493,7 @@
           </div>
           <div class="fine">
             <span>© <span id="year">2026</span> WavePlay. Built by <a href="https://github.com/process-killed" rel="noopener" target="_blank" style="display:inline">process-killed</a>.</span>
-            <span>Version 1.7.0 · build 2026-12-19</span>
+            <span>Version 1.8.0 · build 2026-12-19</span>
           </div>
         </div>
       </footer>
@@ -641,6 +638,6 @@
   </div>
 </noscript>
 
-<script type="module" src="src/app.js?v=1.7.0"></script>
+<script type="module" src="src/app.js?v=1.8.0"></script>
 </body>
 </html>

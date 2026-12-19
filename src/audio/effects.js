@@ -14,7 +14,7 @@ export const SOUND_PRESETS = [
     desc: "Crushed bits, rolled-off highs and light room ambience.",
     apply: {
       eqEnabled: true, eqPreset: "lofi", eqBands: g("lofi"), preamp: 2,
-      lofiEnabled: true, lofiCrush: 0.78, lofiTone: 2800, lofiCrackle: 0.3,
+      lofiEnabled: true, lofiCrush: 0.62, lofiTone: 3200, lofiCrackle: 0.25,
       reverbPreset: "room", reverbWet: 0.22, spatialEnabled: false, rate: 1,
     },
   },
@@ -82,7 +82,7 @@ export const SOUND_PRESETS = [
     desc: "Warm low-pass with surface crackle.",
     apply: {
       eqEnabled: true, eqPreset: "warm", eqBands: g("warm"),
-      lofiEnabled: true, lofiCrush: 0.9, lofiTone: 4800, lofiCrackle: 0.5,
+      lofiEnabled: true, lofiCrush: 0.3, lofiTone: 5600, lofiCrackle: 0.6,
       reverbPreset: "room", reverbWet: 0.12, spatialEnabled: false, rate: 1,
     },
   },
