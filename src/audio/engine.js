@@ -62,6 +62,16 @@ export class AudioEngine extends EventTarget {
     this._rate = 1;
     this._loadId = 0;
     this._orbitTimer = null;
+
+    // Any user gesture is a chance to un-suspend the context.
+    const kick = () => { if (this.ctx && this.ctx.state !== "running") this.resumeContext(); };
+    if (typeof document !== "undefined") {
+      document.addEventListener("pointerdown", kick, { passive: true });
+      document.addEventListener("keydown", kick);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden && !this.paused) kick(); });
+      window.addEventListener("pageshow", () => { if (!this.paused) kick(); });
+      window.addEventListener("focus", () => { if (!this.paused) kick(); });
+    }
   }
 
   /* ---------------- wiring ---------------- */
@@ -232,15 +242,27 @@ export class AudioEngine extends EventTarget {
 
   /* ---------------- transport ---------------- */
 
+  /** Resume the AudioContext — safe to call at any time. */
+  async resumeContext() {
+    if (!this.ctx) return false;
+    if (this.ctx.state === "running") return true;
+    try { await this.ctx.resume(); } catch { /* needs a gesture */ }
+    return this.ctx.state === "running";
+  }
+
   async play() {
     if (this.mode === "fx") await this.ensureGraph();
-    if (this.ctx && this.ctx.state === "suspended") {
-      try { await this.ctx.resume(); } catch { /* ignore */ }
+    await this.resumeContext();
+    // a track that reached its end restarts from the top instead of doing nothing
+    const dur = this.duration;
+    if (dur > 0 && this.active.currentTime >= dur - 0.05) {
+      try { this.active.currentTime = 0; } catch { /* ignore */ }
     }
     this.stopFade();
     this.el.volume = this.userVolume;
     try {
       await this.el.play();
+      await this.resumeContext();
       this._startOrbit();
       this._setCrackle(this.lofi && this.lofi.enabled && this.lofi.crackle > 0);
       return true;
@@ -426,6 +448,12 @@ export class AudioEngine extends EventTarget {
       master.gain.setValueAtTime(0.0001, now);
       master.gain.exponentialRampToValueAtTime(1, now + 0.06);
 
+      ctx.addEventListener("statechange", () => {
+        if (ctx.state !== "running" && !this.active.paused) {
+          // Chrome suspends the context on some interruptions; recover on the next tick
+          setTimeout(() => { if (!this.active.paused) this.resumeContext(); }, 120);
+        }
+      });
       if (ctx.state === "suspended") { try { await ctx.resume(); } catch { /* ignore */ } }
       return true;
     } catch {
@@ -435,7 +463,9 @@ export class AudioEngine extends EventTarget {
   }
 
   _crushCurve(amount = 0.8) {
-    const steps = Math.max(4, Math.round(2 + (1 - amount) * 250));
+    // amount 0 = clean, 1 = heavy crush. 48 steps at full crush is clearly audible.
+    const a = Math.max(0, Math.min(1, amount));
+    const steps = Math.max(2, Math.round(2 + (1 - a) ** 1.8 * 48));
     const n = 4096;
     const curve = new Float32Array(n);
     for (let i = 0; i < n; i++) {

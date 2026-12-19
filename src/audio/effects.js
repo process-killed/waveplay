@@ -14,8 +14,8 @@ export const SOUND_PRESETS = [
     desc: "Crushed bits, rolled-off highs and light room ambience.",
     apply: {
       eqEnabled: true, eqPreset: "lofi", eqBands: g("lofi"), preamp: 2,
-      lofiEnabled: true, lofiCrush: 0.62, lofiTone: 3600, lofiCrackle: 0.18,
-      reverbPreset: "room", reverbWet: 0.16, spatialEnabled: false, rate: 1,
+      lofiEnabled: true, lofiCrush: 0.78, lofiTone: 2800, lofiCrackle: 0.3,
+      reverbPreset: "room", reverbWet: 0.22, spatialEnabled: false, rate: 1,
     },
   },
   {
@@ -23,7 +23,7 @@ export const SOUND_PRESETS = [
     desc: "0.85× speed with a long, spacious hall tail.",
     apply: {
       eqEnabled: true, eqPreset: "warm", eqBands: g("warm"), preamp: 1,
-      lofiEnabled: false, reverbPreset: "hall", reverbWet: 0.46, spatialEnabled: false, rate: 0.85,
+      lofiEnabled: false, reverbPreset: "hall", reverbWet: 0.58, spatialEnabled: false, rate: 0.85,
     },
   },
   {
@@ -31,7 +31,7 @@ export const SOUND_PRESETS = [
     desc: "Slowed with the source circling your head.",
     apply: {
       eqEnabled: true, eqPreset: "warm", eqBands: g("warm"),
-      lofiEnabled: false, reverbPreset: "hall", reverbWet: 0.34,
+      lofiEnabled: false, reverbPreset: "hall", reverbWet: 0.42,
       spatialEnabled: true, spatialPreset: "8d", spatialSpeed: 0.07, spatialRadius: 2.6, spatialHeight: 0.2, rate: 0.88,
     },
   },
@@ -82,8 +82,8 @@ export const SOUND_PRESETS = [
     desc: "Warm low-pass with surface crackle.",
     apply: {
       eqEnabled: true, eqPreset: "warm", eqBands: g("warm"),
-      lofiEnabled: true, lofiCrush: 0.85, lofiTone: 5200, lofiCrackle: 0.4,
-      reverbPreset: "room", reverbWet: 0.1, spatialEnabled: false, rate: 1,
+      lofiEnabled: true, lofiCrush: 0.9, lofiTone: 4800, lofiCrackle: 0.5,
+      reverbPreset: "room", reverbWet: 0.12, spatialEnabled: false, rate: 1,
     },
   },
   {

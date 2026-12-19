@@ -1313,3 +1313,17 @@ body:not(.has-track) #toasts { bottom: 26px; }
   .fp-tool .ico { width: 18px; height: 18px; }
   .fp-tabs { margin-top: 4px; }
 }
+
+/* studio pages embedded in the app — playback keeps running */
+.studio-frame {
+  width: 100%;
+  height: calc(100dvh - 250px);
+  min-height: 460px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg-2);
+  display: block;
+}
+@media (max-width: 760px) {
+  .studio-frame { height: calc(100dvh - 210px); min-height: 420px; border-radius: 12px; }
+}

@@ -6,7 +6,7 @@ import { activateVisualizer, deactivateVisualizer } from "./panel-viz.js";
 import { renderSettings } from "./settings-view.js";
 import { activateSoundLab, deactivateSoundLab } from "./panel-sound.js";
 
-export const VIEWS = ["home", "library", "playlists", "visualizer", "equalizer", "spatial", "settings"];
+export const VIEWS = ["home", "library", "playlists", "visualizer", "equalizer", "spatial", "tools", "embedgen", "settings"];
 let current = "home";
 
 const renderers = {
@@ -17,7 +17,22 @@ const renderers = {
   settings: renderSettings,
   visualizer: () => {},
   spatial: () => {},
+  tools: () => loadFrame("frameTools", "tools/?embed=1"),
+  embedgen: () => loadFrame("frameEmbed", "embed-generator/?embed=1"),
 };
+
+import { page } from "../core/paths.js";
+
+/** Studio pages run in an iframe so navigating never unloads the audio player. */
+function loadFrame(id, path) {
+  const frame = document.getElementById(id);
+  if (!frame) return;
+  const url = page(path);
+  if (frame.dataset.loaded !== url) {
+    frame.src = url;
+    frame.dataset.loaded = url;
+  }
+}
 
 export function parseHash() {
   const m = String(location.hash || "").match(/^#\/?([a-z-]+)/i);

@@ -24,9 +24,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/css/base.css?v=1.6.0">
-<link rel="stylesheet" href="assets/css/app.css?v=1.6.0">
-<link rel="stylesheet" href="assets/css/pages.css?v=1.6.0">
+<link rel="stylesheet" href="assets/css/base.css?v=1.7.0">
+<link rel="stylesheet" href="assets/css/app.css?v=1.7.0">
+<link rel="stylesheet" href="assets/css/pages.css?v=1.7.0">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -66,8 +66,8 @@
       <button class="nav-item" type="button" data-view="library"><span class="ico-wrap" data-icon="music"></span><span>Library</span><span class="count" data-bind="libcount"></span></button>
       <button class="nav-item" type="button" data-view="playlists"><span class="ico-wrap" data-icon="list"></span><span>Playlists</span></button>
       <div class="nav-label">More</div>
-      <a class="nav-item" href="tools/"><span class="ico-wrap" data-icon="scissors"></span><span>Audio tools</span></a>
-      <a class="nav-item" href="embed-generator/"><span class="ico-wrap" data-icon="code"></span><span>Embed player</span></a>
+      <button class="nav-item" type="button" data-view="tools"><span class="ico-wrap" data-icon="scissors"></span><span>Audio tools</span></button>
+      <button class="nav-item" type="button" data-view="embedgen"><span class="ico-wrap" data-icon="code"></span><span>Embed player</span></button>
       <button class="nav-item" type="button" data-view="settings"><span class="ico-wrap" data-icon="settings"></span><span>Settings</span></button>
     </nav>
     <div class="sidebar-foot">
@@ -144,9 +144,9 @@
         </div>
         <div class="quick-grid">
           <a class="quick-card" href="#/library"><span class="ico-wrap" data-icon="music"></span><span><strong>Your library</strong><span>Files, favourites and playback positions</span></span></a>
-          <a class="quick-card" href="tools/"><span class="ico-wrap" data-icon="scissors"></span><span><strong>Audio tools</strong><span>Trim, convert, fade, inspect and split — offline</span></span></a>
+          <a class="quick-card" href="#/tools"><span class="ico-wrap" data-icon="scissors"></span><span><strong>Audio tools</strong><span>Trim, convert, fade, inspect and split — offline</span></span></a>
           <a class="quick-card" href="#/spatial"><span class="ico-wrap" data-icon="headphones"></span><span><strong>3D &amp; 8D audio</strong><span>Orbit the sound around your head</span></span></a>
-          <a class="quick-card" href="embed-generator/"><span class="ico-wrap" data-icon="code"></span><span><strong>Embed player</strong><span>Turn any audio URL into an iframe player</span></span></a>
+          <a class="quick-card" href="#/embedgen"><span class="ico-wrap" data-icon="code"></span><span><strong>Embed player</strong><span>Turn any audio URL into an iframe player</span></span></a>
           <a class="quick-card" href="help/"><span class="ico-wrap" data-icon="info"></span><span><strong>Help centre</strong><span>CORS, formats, install and shortcuts</span></span></a>
         </div>
 
@@ -452,6 +452,25 @@
         </div>
       </section>
 
+
+      <!-- ================= AUDIO TOOLS (in-app, keeps playing) ================= -->
+      <section class="view" id="view-tools" aria-labelledby="toolsTitle">
+        <div class="view-head">
+          <h2 id="toolsTitle">Audio tools</h2>
+          <p>Everything runs on your device. Your music keeps playing while you work — nothing reloads.</p>
+        </div>
+        <iframe class="studio-frame" id="frameTools" title="Audio tools studio" loading="lazy"></iframe>
+      </section>
+
+      <!-- ================= EMBED GENERATOR (in-app) ================= -->
+      <section class="view" id="view-embedgen" aria-labelledby="embedTitle">
+        <div class="view-head">
+          <h2 id="embedTitle">Embed generator</h2>
+          <p>Build an iframe player for any audio link. Playback continues in the background.</p>
+        </div>
+        <iframe class="studio-frame" id="frameEmbed" title="Embed generator" loading="lazy"></iframe>
+      </section>
+
       <!-- ================= SETTINGS ================= -->
       <section class="view" id="view-settings" aria-labelledby="setTitle">
         <div class="view-head">
@@ -477,7 +496,7 @@
           </div>
           <div class="fine">
             <span>© <span id="year">2026</span> WavePlay. Built by <a href="https://github.com/process-killed" rel="noopener" target="_blank" style="display:inline">process-killed</a>.</span>
-            <span>Version 1.6.0 · build 2026-12-19</span>
+            <span>Version 1.7.0 · build 2026-12-19</span>
           </div>
         </div>
       </footer>
@@ -596,8 +615,8 @@
     </div>
     <div class="fp-tabs">
       <button class="btn btn-sm btn-ghost" type="button" data-action="ab" data-bind="ab">A–B</button>
-      <a class="btn btn-sm btn-ghost" href="embed-generator/">Embed</a>
-      <a class="btn btn-sm btn-ghost" href="tools/">Tools</a>
+      <button class="btn btn-sm btn-ghost" type="button" data-view="embedgen">Embed</button>
+      <button class="btn btn-sm btn-ghost" type="button" data-view="tools">Tools</button>
     </div>
   </div>
 
@@ -622,6 +641,6 @@
   </div>
 </noscript>
 
-<script type="module" src="src/app.js?v=1.6.0"></script>
+<script type="module" src="src/app.js?v=1.7.0"></script>
 </body>
 </html>
