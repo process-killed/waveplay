@@ -1,12 +1,17 @@
-// WavePlay — audio engine: dual-element playback + Web Audio graph.
+// WavePlay — audio engine.
 //
-// Signal chain (fx mode only):
-//   source → preamp → [EQ bands] → stereo panner → mono
-//        → [lo-fi: bitcrush → lowpass] → [3D panner] → dry + wet→convolver
-//        → analyser → master → destination
+// The Web Audio graph is built ONCE and never rewired: every stage has a dry /
+// wet pair of gains, so switching effects is a short parameter ramp instead of
+// a disconnect/reconnect (which is what used to click and crackle).
 //
-// Element output stays the source of truth so playback never depends on the
-// graph: `fx` (CORS-capable) feeds the graph, `plain` plays everything else.
+//   source → preamp → [15 biquads] → eqOut
+//        → loDry ────────────────┐
+//        → loIn → shaper → tone → loWet ─→ loSum
+//        → spDry ────────────────┐
+//        → spIn → panner → spWet ─→ spSum
+//        → dry → analyser
+//        → wetSend → convolver → wet → analyser
+//   analyser → master → destination
 
 const EQ_FREQS = {
   5: [60, 250, 1000, 4000, 12000],
@@ -23,6 +28,8 @@ export const REVERB_PRESETS = {
   hall: { label: "Hall", seconds: 2.8 },
   cathedral: { label: "Cathedral", seconds: 4.2 },
 };
+
+const MAX_BANDS = 15;
 
 const ERROR_TEXT = {
   1: { code: "aborted", title: "Playback was aborted", hint: "The load was cancelled before it finished. Try again." },
@@ -49,12 +56,12 @@ export class AudioEngine extends EventTarget {
     this.spatial = null;
     this.lofi = null;
     this.reverb = { preset: "off", wet: 0 };
+    this._bandCount = 10;
     this.userVolume = 0.85;
     this._fadeTimer = null;
     this._rate = 1;
     this._loadId = 0;
     this._orbitTimer = null;
-    this._orbitAngle = 0;
   }
 
   /* ---------------- wiring ---------------- */
@@ -68,11 +75,11 @@ export class AudioEngine extends EventTarget {
     el.addEventListener("durationchange", () => emit("durationchange", { duration: el.duration }));
     el.addEventListener("loadedmetadata", () => emit("loadedmetadata", { duration: el.duration }));
     el.addEventListener("play", () => { emit("play"); this._startOrbit(); });
-    el.addEventListener("playing", () => { emit("playing"); this._startOrbit(); });
-    el.addEventListener("pause", () => { emit("pause"); this._stopOrbit(); });
+    el.addEventListener("playing", () => { emit("playing"); this._startOrbit(); this._setCrackle(this.lofi && this.lofi.enabled && this.lofi.crackle > 0); });
+    el.addEventListener("pause", () => { emit("pause"); this._stopOrbit(); this._setCrackle(false); });
     el.addEventListener("waiting", () => emit("waiting"));
     el.addEventListener("canplay", () => emit("canplay"));
-    el.addEventListener("ended", () => { emit("ended"); this._stopOrbit(); });
+    el.addEventListener("ended", () => { emit("ended"); this._stopOrbit(); this._setCrackle(false); });
     el.addEventListener("ratechange", () => emit("ratechange", { rate: el.playbackRate }));
     el.addEventListener("volumechange", () => emit("volumechange", { volume: el.volume, muted: el.muted }));
     el.addEventListener("error", () => {
@@ -105,7 +112,7 @@ export class AudioEngine extends EventTarget {
   get analyser() { return this.nodes ? this.nodes.analyser : null; }
   get hasFxGraph() { return !!this.nodes; }
   get eqActive() {
-    return !!(this.nodes && this.nodes.bands.length && this.nodes.bands.some((b) => Math.abs(b.gain.value) > 0.01));
+    return !!(this.nodes && this.nodes.bands.slice(0, this._bandCount).some((b) => Math.abs(b.gain.value) > 0.01));
   }
   get spatialActive() { return !!(this.spatial && this.spatial.enabled); }
   get effectsActive() {
@@ -131,7 +138,7 @@ export class AudioEngine extends EventTarget {
     el.volume = this.userVolume;
   }
 
-  _loadInto(el, src, { startAt = 0 } = {}) {
+  _loadInto(el, src) {
     return new Promise((resolve) => {
       let done = false;
       const finish = (ok) => {
@@ -152,44 +159,23 @@ export class AudioEngine extends EventTarget {
     });
   }
 
-  /**
-   * Load a source.
-   * corsOk: true → CORS element, false → plain, "auto" → try CORS first and
-   * fall back silently (maximises EQ / visualizer / 3D availability).
-   * Only a failure of BOTH elements is reported as an error.
-   */
   async load({ src, corsOk = true, startAt = 0, autoplay = false } = {}) {
     const id = ++this._loadId;
     if (this.hls) { try { this.hls.destroy(); } catch { /* ignore */ } this.hls = null; }
 
-    // silence the element-level error event while we are trying alternatives
-    this._probing = true;
     let ok = false;
-    if (corsOk === false) {
-      this._resetFor(this.plain);
-      ok = await this._loadInto(this.plain, src);
-      if (!ok && id === this._loadId) {
-        this._resetFor(this.fx);
-        ok = await this._loadInto(this.fx, src);
+    const tryPair = async (first, second) => {
+      this._resetFor(first);
+      ok = await this._loadInto(first, src);
+      if (!ok && second && id === this._loadId) {
+        this._resetFor(second);
+        ok = await this._loadInto(second, src);
       }
-    } else if (corsOk === "auto") {
-      this._resetFor(this.fx);
-      ok = await this._loadInto(this.fx, src);
-      if (!ok && id === this._loadId) {
-        this._resetFor(this.plain);
-        ok = await this._loadInto(this.plain, src);
-      }
-    } else {
-      this._resetFor(this.fx);
-      ok = await this._loadInto(this.fx, src);
-      if (!ok && id === this._loadId) {
-        this._resetFor(this.plain);
-        ok = await this._loadInto(this.plain, src);
-      }
-    }
-    this._probing = false;
-    if (id !== this._loadId) return false;
+    };
+    if (corsOk === false) await tryPair(this.plain, this.fx);
+    else await tryPair(this.fx, this.plain);
 
+    if (id !== this._loadId) return false;
     if (!ok) {
       const code = (this.active.error && this.active.error.code) || 4;
       this.dispatchEvent(new CustomEvent("error", {
@@ -256,7 +242,7 @@ export class AudioEngine extends EventTarget {
     try {
       await this.el.play();
       this._startOrbit();
-      this._setCrackle(true);
+      this._setCrackle(this.lofi && this.lofi.enabled && this.lofi.crackle > 0);
       return true;
     } catch (err) {
       if (err && err.name === "NotAllowedError") {
@@ -305,12 +291,9 @@ export class AudioEngine extends EventTarget {
     this._rate = Math.max(0.25, Math.min(3, Number(rate) || 1));
     this.fx.playbackRate = this._rate;
     this.plain.playbackRate = this._rate;
-    // pitch preservation is the browser default for HTMLMediaElement
   }
 
   get rate() { return this._rate; }
-
-  /* ---------------- fades ---------------- */
 
   fadeTo(level, seconds = 0.6) {
     this.stopFade();
@@ -333,7 +316,16 @@ export class AudioEngine extends EventTarget {
     if (this._fadeTimer) { cancelAnimationFrame(this._fadeTimer); this._fadeTimer = null; }
   }
 
-  /* ---------------- graph ---------------- */
+  /* ---------------- graph (built once, never rewired) ---------------- */
+
+  _ramp(param, value, time = 0.03) {
+    if (!param) return;
+    try {
+      param.setTargetAtTime(value, this.ctx.currentTime, Math.max(0.005, time / 3));
+    } catch {
+      try { param.value = value; } catch { /* ignore */ }
+    }
+  }
 
   async ensureGraph() {
     if (this.nodes) {
@@ -346,68 +338,100 @@ export class AudioEngine extends EventTarget {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
     try {
-      this.ctx = new AC();
-      const source = this.ctx.createMediaElementSource(this.fx);
-      const preamp = this.ctx.createGain();
-      const master = this.ctx.createGain();
-      const panner = this.ctx.createStereoPanner ? this.ctx.createStereoPanner() : null;
-      const mono = this.ctx.createGain();
-      mono.channelCount = 1;
-      mono.channelCountMode = "explicit";
-      mono.channelInterpretation = "speakers";
-      const analyser = this.ctx.createAnalyser();
+      const ctx = new AC();
+      this.ctx = ctx;
+      const source = ctx.createMediaElementSource(this.fx);
+      const preamp = ctx.createGain();
+      const eqOut = ctx.createGain();
+
+      const bands = [];
+      for (let i = 0; i < MAX_BANDS; i++) {
+        const b = ctx.createBiquadFilter();
+        b.type = "peaking";
+        b.frequency.value = bandFrequencies(15)[i];
+        b.Q.value = 1.1;
+        b.gain.value = 0;
+        bands.push(b);
+      }
+
+      /* lo-fi */
+      const loDry = ctx.createGain(); loDry.gain.value = 1;
+      const loIn = ctx.createGain();
+      const shaper = ctx.createWaveShaper();
+      shaper.curve = this._crushCurve(0.9);
+      shaper.oversample = "none";           // "2x" adds aliasing artefacts on cheap CPUs
+      const tone = ctx.createBiquadFilter();
+      tone.type = "lowpass";
+      tone.frequency.value = 12000;
+      tone.Q.value = 0.6;
+      const loWet = ctx.createGain(); loWet.gain.value = 0;
+      const loSum = ctx.createGain();
+
+      /* 3D */
+      const spDry = ctx.createGain(); spDry.gain.value = 1;
+      const spIn = ctx.createGain();
+      const panner = ctx.createPanner();
+      panner.panningModel = "HRTF";
+      panner.distanceModel = "inverse";
+      panner.refDistance = 1;
+      panner.maxDistance = 24;
+      panner.rolloffFactor = 0.6;
+      const spWet = ctx.createGain(); spWet.gain.value = 0;
+      const spSum = ctx.createGain();
+
+      /* reverb */
+      const dry = ctx.createGain(); dry.gain.value = 1;
+      const wetSend = ctx.createGain();
+      const convolver = ctx.createConvolver();
+      const wet = ctx.createGain(); wet.gain.value = 0;
+
+      const stereo = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+      const analyser = ctx.createAnalyser();
       analyser.fftSize = 2048;
       analyser.smoothingTimeConstant = 0.8;
+      const master = ctx.createGain();
+      master.gain.value = 0.0001;
 
-      this.nodes = { source, preamp, master, panner, mono, analyser, bands: [], connected: false };
-      this._buildEffects();
-      this._connectChain(false);
-      if (this.ctx.state === "suspended") { try { await this.ctx.resume(); } catch { /* ignore */ } }
+      /* ---- connect once ---- */
+      source.connect(preamp);
+      let tail = preamp;
+      bands.forEach((b) => { tail.connect(b); tail = b; });
+      tail.connect(eqOut);
+
+      eqOut.connect(loDry); loDry.connect(loSum);
+      eqOut.connect(loIn); loIn.connect(shaper); shaper.connect(tone); tone.connect(loWet); loWet.connect(loSum);
+
+      loSum.connect(spDry); spDry.connect(spSum);
+      loSum.connect(spIn); spIn.connect(panner); panner.connect(spWet); spWet.connect(spSum);
+
+      spSum.connect(dry); dry.connect(analyser);
+      spSum.connect(wetSend); wetSend.connect(convolver); convolver.connect(wet); wet.connect(analyser);
+
+      if (stereo) { analyser.connect(stereo); stereo.connect(master); }
+      else analyser.connect(master);
+      master.connect(ctx.destination);
+
+      this.nodes = {
+        source, preamp, bands, eqOut,
+        loDry, loIn, shaper, tone, loWet, loSum,
+        spDry, spIn, panner, spWet, spSum,
+        dry, wetSend, convolver, wet, analyser, stereo, master,
+      };
+      this.lofi = { enabled: false, crush: 0.9, tone: 12000, crackle: 0, crackleGain: null, crackleSrc: null };
+      this.spatial = { enabled: false, preset: "8d", speed: 0.09, radius: 2.4, height: 0, angle: 0, panner };
+      this._setPannerPos(0, 0, -2.4);
+
+      // fade the graph in so attaching it mid-playback does not click
+      const now = ctx.currentTime;
+      master.gain.setValueAtTime(0.0001, now);
+      master.gain.exponentialRampToValueAtTime(1, now + 0.06);
+
+      if (ctx.state === "suspended") { try { await ctx.resume(); } catch { /* ignore */ } }
       return true;
     } catch {
       this.nodes = null;
       return false;
     }
-  }
-
-  _buildEffects() {
-    const ctx = this.ctx;
-    if (!ctx) return;
-
-    /* lo-fi: bitcrush → lowpass */
-    const lofiIn = ctx.createGain();
-    const shaper = ctx.createWaveShaper();
-    shaper.curve = this._crushCurve(0.9);
-    shaper.oversample = "2x";
-    const tone = ctx.createBiquadFilter();
-    tone.type = "lowpass";
-    tone.frequency.value = 12000;
-    tone.Q.value = 0.6;
-    const lofiOut = ctx.createGain();
-    this.lofi = { enabled: false, crush: 0.9, tone: 12000, crackle: 0, nodes: { lofiIn, shaper, tone, lofiOut }, crackleGain: null, crackleSrc: null };
-
-    /* reverb: dry + wet through a convolver */
-    const dry = ctx.createGain();
-    const wet = ctx.createGain();
-    const wetSend = ctx.createGain();
-    const convolver = ctx.createConvolver();
-    dry.gain.value = 1;
-    wet.gain.value = 0;
-    wetSend.gain.value = 1;
-    this.reverbNodes = { dry, wet, wetSend, convolver };
-
-    /* 3D panner */
-    const spatialIn = ctx.createGain();
-    const panner = ctx.createPanner();
-    panner.panningModel = "HRTF";
-    panner.distanceModel = "inverse";
-    panner.refDistance = 1;
-    panner.maxDistance = 24;
-    panner.rolloffFactor = 0.6;
-    this.spatial = {
-      enabled: false, input: spatialIn, panner, preset: "8d", speed: 0.09, radius: 2.4, height: 0, angle: 0,
-    };
-    this._setPannerPos(0, 0, -2.4);
   }
 
   _crushCurve(amount = 0.8) {
@@ -448,120 +472,67 @@ export class AudioEngine extends EventTarget {
     }
   }
 
-  _connectChain(useEq) {
-    const n = this.nodes;
-    if (!n) return;
-    const cut = (node) => { try { node.disconnect(); } catch { /* ignore */ } };
-    const L = this.lofi.nodes;
-    const R = this.reverbNodes;
-    cut(n.source); cut(n.preamp); cut(n.mono); cut(n.analyser); cut(n.master);
-    if (n.panner) cut(n.panner);
-    n.bands.forEach(cut);
-    cut(L.lofiIn); cut(L.shaper); cut(L.tone); cut(L.lofiOut);
-    cut(R.dry); cut(R.wet); cut(R.wetSend); cut(R.convolver);
-    cut(this.spatial.input); cut(this.spatial.panner);
-
-    n.source.connect(n.preamp);
-    let tail = n.preamp;
-    if (useEq && n.bands.length) {
-      n.bands.forEach((band) => { tail.connect(band); tail = band; });
-    }
-    if (n.panner) { tail.connect(n.panner); tail = n.panner; }
-    tail.connect(n.mono);
-
-    // lo-fi
-    if (this.lofi.enabled) {
-      n.mono.connect(L.lofiIn);
-      L.lofiIn.connect(L.shaper);
-      L.shaper.connect(L.tone);
-      L.tone.connect(L.lofiOut);
-      tail = L.lofiOut;
-    } else {
-      tail = n.mono;
-    }
-
-    // 3D
-    if (this.spatial.enabled) {
-      tail.connect(this.spatial.input);
-      this.spatial.input.connect(this.spatial.panner);
-      tail = this.spatial.panner;
-    }
-
-    // reverb (works with or without 3D)
-    if (this.reverb.wet > 0 && this.reverb.preset !== "off") {
-      tail.connect(R.dry);
-      tail.connect(R.wetSend);
-      R.wetSend.connect(R.convolver);
-      R.convolver.connect(R.wet);
-      R.dry.connect(n.analyser);
-      R.wet.connect(n.analyser);
-      R.dry.gain.value = 1;
-      R.wet.gain.value = this.reverb.wet;
-    } else {
-      tail.connect(n.analyser);
-    }
-
-    n.analyser.connect(n.master);
-    n.master.connect(this.ctx.destination);
-    n.connected = true;
-    n.master.gain.value = 1;
-  }
-
+  /** Configure the fixed 15-band bank for a 5/10/15 layout — no reconnection. */
   setEqBandCount(count) {
     if (!this.nodes) return;
-    const n = this.nodes;
-    n.bands.forEach((b) => { try { b.disconnect(); } catch { /* ignore */ } });
-    const freqs = bandFrequencies(count);
-    n.bands = freqs.map((f, i) => {
-      const b = this.ctx.createBiquadFilter();
-      const last = i === freqs.length - 1;
-      b.type = i === 0 ? "lowshelf" : last ? "highshelf" : "peaking";
-      b.frequency.value = f;
-      b.Q.value = 1.1;
-      b.gain.value = 0;
-      return b;
+    const n = Math.max(1, Math.min(MAX_BANDS, Number(count) || 10));
+    this._bandCount = n;
+    const freqs = bandFrequencies(n);
+    this.nodes.bands.forEach((b, i) => {
+      if (i < n) {
+        const last = i === n - 1;
+        b.type = i === 0 ? "lowshelf" : last ? "highshelf" : "peaking";
+        b.frequency.value = freqs[i];
+        b.Q.value = 1.1;
+      } else {
+        b.type = "peaking";
+        b.frequency.value = 18000;
+        b.Q.value = 0.7;
+        b.gain.value = 0;
+      }
     });
-    this._connectChain(true);
   }
 
   setEq(gains = [], preampDb = 0, bypass = false) {
     if (!this.nodes) return;
-    const n = this.nodes;
-    if (!n.bands.length) this.setEqBandCount(gains.length || 10);
-    n.preamp.gain.value = bypass ? 1 : 10 ** (preampDb / 20);
-    n.bands.forEach((band, i) => {
-      const db = bypass ? 0 : Number(gains[i] || 0);
-      band.gain.value = Math.max(-24, Math.min(24, db));
+    if (gains.length && gains.length !== this._bandCount) this.setEqBandCount(gains.length);
+    this._ramp(this.nodes.preamp.gain, bypass ? 1 : 10 ** (preampDb / 20), 0.04);
+    this.nodes.bands.forEach((band, i) => {
+      const db = bypass || i >= this._bandCount ? 0 : Number(gains[i] || 0);
+      this._ramp(band.gain, Math.max(-24, Math.min(24, db)), 0.05);
     });
-    this._connectChain(!bypass);
   }
 
   setBalance(value) {
-    if (!this.nodes || !this.nodes.panner) return;
-    this.nodes.panner.pan.value = Math.max(-1, Math.min(1, Number(value) || 0));
+    const v = Math.max(-1, Math.min(1, Number(value) || 0));
+    this._balance = v;
+    if (!this.nodes || !this.nodes.stereo) return;
+    this._ramp(this.nodes.stereo.pan, v, 0.05);
   }
 
   setMono(on) {
     if (!this.nodes) return;
-    this.nodes.mono.channelCount = on ? 1 : 2;
+    this.nodes.spSum.channelCount = on ? 1 : 2;
   }
 
   /* ---------------- lo-fi ---------------- */
 
   setLoFi({ enabled, crush, tone, crackle } = {}) {
-    if (!this.lofi) return false;
+    if (!this.lofi || !this.nodes) return false;
     const l = this.lofi;
-    if (enabled !== undefined) l.enabled = !!enabled;
-    if (crush !== undefined) {
+    const n = this.nodes;
+    if (crush !== undefined && Math.abs(crush - l.crush) > 0.001) {
       l.crush = Math.max(0, Math.min(1, Number(crush)));
-      l.nodes.shaper.curve = this._crushCurve(l.crush);
+      n.shaper.curve = this._crushCurve(l.crush);
     }
-    if (tone !== undefined) {
+    if (tone !== undefined && tone !== l.tone) {
       l.tone = Math.max(400, Math.min(20000, Number(tone)));
-      l.nodes.tone.frequency.value = l.tone;
+      this._ramp(n.tone.frequency, l.tone, 0.06);
     }
     if (crackle !== undefined) l.crackle = Math.max(0, Math.min(1, Number(crackle)));
-    this._connectChain(this.nodes.bands.length > 0);
+    if (enabled !== undefined) l.enabled = !!enabled;
+    this._ramp(n.loDry.gain, l.enabled ? 0 : 1, 0.05);
+    this._ramp(n.loWet.gain, l.enabled ? 1 : 0, 0.05);
     if (l.enabled && l.crackle > 0) this._ensureCrackle();
     this._setCrackle(l.enabled && l.crackle > 0 && !this.paused);
     return l.enabled;
@@ -575,7 +546,6 @@ export class AudioEngine extends EventTarget {
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
     const data = buf.getChannelData(0);
     for (let i = 0; i < len; i++) {
-      // sparse pops, like vinyl surface noise
       data[i] = Math.random() < 0.0016 ? (Math.random() * 2 - 1) * 0.9 : (Math.random() * 2 - 1) * 0.02;
     }
     const src = ctx.createBufferSource();
@@ -584,7 +554,7 @@ export class AudioEngine extends EventTarget {
     const g = ctx.createGain();
     g.gain.value = 0;
     src.connect(g);
-    g.connect(this.nodes.preamp);
+    g.connect(this.nodes.loSum);
     try { src.start(); } catch { /* ignore */ }
     l.crackleSrc = src;
     l.crackleGain = g;
@@ -593,36 +563,46 @@ export class AudioEngine extends EventTarget {
   _setCrackle(on) {
     const l = this.lofi;
     if (!l || !l.crackleGain) return;
-    const target = on ? l.crackle * 0.5 : 0;
-    try { l.crackleGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.1); } catch { /* ignore */ }
+    this._ramp(l.crackleGain.gain, on ? l.crackle * 0.5 : 0, 0.15);
   }
 
   /* ---------------- reverb ---------------- */
 
   setReverb({ preset, wet } = {}) {
-    if (!this.reverbNodes) return;
+    if (!this.nodes) return;
+    const n = this.nodes;
     if (preset !== undefined) {
-      this.reverb.preset = REVERB_PRESETS[preset] ? preset : "off";
-      const secs = REVERB_PRESETS[this.reverb.preset].seconds;
-      if (secs > 0) this.reverbNodes.convolver.buffer = this._impulse(secs, 2.4);
+      const next = REVERB_PRESETS[preset] ? preset : "off";
+      if (next !== this.reverb.preset) {
+        this.reverb.preset = next;
+        const secs = REVERB_PRESETS[next].seconds;
+        n.convolver.buffer = secs > 0 ? this._impulse(secs, 2.4) : null;
+      }
     }
     if (wet !== undefined) this.reverb.wet = Math.max(0, Math.min(1, Number(wet)));
-    this._connectChain(this.nodes.bands.length > 0);
+    const target = this.reverb.preset === "off" ? 0 : this.reverb.wet;
+    this._ramp(n.wet.gain, target, 0.08);
+    this._ramp(n.dry.gain, 1, 0.05);
   }
 
   /* ---------------- 3D / 8D ---------------- */
 
   setSpatial(opts = {}) {
-    if (!this.spatial) return false;
+    if (!this.spatial || !this.nodes) return false;
     const s = this.spatial;
     if (opts.preset !== undefined) s.preset = opts.preset;
     if (opts.speed !== undefined) s.speed = Number(opts.speed);
     if (opts.radius !== undefined) s.radius = Number(opts.radius);
     if (opts.height !== undefined) s.height = Number(opts.height);
     if (opts.enabled !== undefined) s.enabled = !!opts.enabled;
-    this._connectChain(this.nodes.bands.length > 0);
-    if (s.enabled) { this._startOrbit(); if (!s.speed) this._setPannerPos(Math.sin(s.angle) * s.radius, s.height, -Math.cos(s.angle) * s.radius); }
-    else this._stopOrbit();
+    this._ramp(this.nodes.spDry.gain, s.enabled ? 0 : 1, 0.05);
+    this._ramp(this.nodes.spWet.gain, s.enabled ? 1 : 0, 0.05);
+    if (s.enabled) {
+      this._setPannerPos(Math.sin(s.angle) * s.radius, s.height, -Math.cos(s.angle) * s.radius);
+      this._startOrbit();
+    } else {
+      this._stopOrbit();
+    }
     return s.enabled;
   }
 
@@ -640,7 +620,6 @@ export class AudioEngine extends EventTarget {
     if (this._orbitTimer) { clearInterval(this._orbitTimer); this._orbitTimer = null; }
   }
 
-  /** Six-second sweep through the live chain so effects can be heard. */
   async playTestTone({ seconds = 6 } = {}) {
     const ok = await this.ensureGraph();
     if (!ok) return false;

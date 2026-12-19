@@ -7,6 +7,7 @@ import { player, engine } from "../player/player.js";
 import { library, libraryEvents } from "../library/library.js";
 import { icon } from "./icons.js";
 import { coverMarkup } from "./cover.js";
+import { openFpPanel, closeFpPanel } from "./fppanel.js";
 import { modal, toast } from "./feedback.js";
 
 let seeking = false;
@@ -166,7 +167,7 @@ function sleepDialog() {
   modal({ title: "Sleep timer", body });
 }
 
-function handleAction(action) {
+function handleAction(action, node) {
   switch (action) {
     case "play": player.toggle(); break;
     case "next": player.next(); break;
@@ -199,6 +200,8 @@ function handleAction(action) {
     case "sleep": sleepDialog(); break;
     case "expand": openFullPlayer(); break;
     case "collapse": closeFullPlayer(); break;
+    case "fp-panel": openFpPanel(node.dataset.panel); break;
+    case "fp-panel-close": closeFpPanel(); break;
     case "fullscreen": {
       const target = $("#fullplayer");
       if (!document.fullscreenElement) target?.requestFullscreen?.().catch(() => toast("Full screen is not available in this browser", { type: "error" }));
@@ -242,6 +245,7 @@ export function openFullPlayer() {
 export function closeFullPlayer() {
   const fp = $("#fullplayer");
   if (!fp) return;
+  closeFpPanel();
   fp.classList.remove("open");
   fp.setAttribute("aria-hidden", "true");
   const back = $("#fpBackdrop");

@@ -24,9 +24,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/css/base.css?v=1.5.0">
-<link rel="stylesheet" href="assets/css/app.css?v=1.5.0">
-<link rel="stylesheet" href="assets/css/pages.css?v=1.5.0">
+<link rel="stylesheet" href="assets/css/base.css?v=1.6.0">
+<link rel="stylesheet" href="assets/css/app.css?v=1.6.0">
+<link rel="stylesheet" href="assets/css/pages.css?v=1.6.0">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -65,9 +65,6 @@
       <button class="nav-item active" type="button" data-view="home"><span class="ico-wrap" data-icon="home"></span><span>Home</span></button>
       <button class="nav-item" type="button" data-view="library"><span class="ico-wrap" data-icon="music"></span><span>Library</span><span class="count" data-bind="libcount"></span></button>
       <button class="nav-item" type="button" data-view="playlists"><span class="ico-wrap" data-icon="list"></span><span>Playlists</span></button>
-      <button class="nav-item" type="button" data-view="visualizer"><span class="ico-wrap" data-icon="activity"></span><span>Visualizer</span></button>
-      <button class="nav-item" type="button" data-view="equalizer"><span class="ico-wrap" data-icon="sliders"></span><span>Equalizer</span></button>
-      <button class="nav-item" type="button" data-view="spatial"><span class="ico-wrap" data-icon="headphones"></span><span>Sound Lab</span></button>
       <div class="nav-label">More</div>
       <a class="nav-item" href="tools/"><span class="ico-wrap" data-icon="scissors"></span><span>Audio tools</span></a>
       <a class="nav-item" href="embed-generator/"><span class="ico-wrap" data-icon="code"></span><span>Embed player</span></a>
@@ -447,7 +444,7 @@
               <div class="stack">
                 <button class="btn btn-primary" type="button" id="soundPreview"><span class="ico-wrap" data-icon="play"></span>Preview effect</button>
                 <button class="btn" type="button" id="soundReset"><span class="ico-wrap" data-icon="refresh"></span>Reset to original</button>
-                <button class="btn btn-ghost" type="button" data-view="equalizer">Open equalizer</button>
+                <button class="btn btn-ghost" type="button" data-action="fp-panel" data-panel="equalizer">Open equalizer</button>
               </div>
               <p class="hint" style="margin-top:12px">Effects need CORS-enabled audio. Local files and most direct links work; a blocked host is reported above.</p>
             </div>
@@ -480,7 +477,7 @@
           </div>
           <div class="fine">
             <span>© <span id="year">2026</span> WavePlay. Built by <a href="https://github.com/process-killed" rel="noopener" target="_blank" style="display:inline">process-killed</a>.</span>
-            <span>Version 1.5.0 · build 2026-12-17</span>
+            <span>Version 1.6.0 · build 2026-12-19</span>
           </div>
         </div>
       </footer>
@@ -545,7 +542,6 @@
   <button type="button" data-view="home" class="active"><span class="ico-wrap" data-icon="home"></span><span>Home</span></button>
   <button type="button" data-view="library"><span class="ico-wrap" data-icon="music"></span><span>Library</span></button>
   <button type="button" data-view="playlists"><span class="ico-wrap" data-icon="list"></span><span>Playlists</span></button>
-  <button type="button" data-view="spatial"><span class="ico-wrap" data-icon="headphones"></span><span>Lab</span></button>
   <button type="button" data-view="settings"><span class="ico-wrap" data-icon="settings"></span><span>Settings</span></button>
 </nav>
 
@@ -587,11 +583,30 @@
       <button class="icon-btn" type="button" data-action="mute" data-bind="mute" aria-label="Mute"><span class="ico-wrap" data-icon="volume"></span></button>
       <input type="range" min="0" max="100" value="85" data-bind="volume" aria-label="Volume">
     </div>
+    <div class="fp-tools">
+      <button class="fp-tool" type="button" data-action="fp-panel" data-panel="equalizer" aria-label="Equalizer">
+        <span class="ico-wrap" data-icon="sliders"></span><span>Equalizer</span>
+      </button>
+      <button class="fp-tool" type="button" data-action="fp-panel" data-panel="spatial" aria-label="Sound Lab">
+        <span class="ico-wrap" data-icon="headphones"></span><span>Sound Lab</span>
+      </button>
+      <button class="fp-tool" type="button" data-action="fp-panel" data-panel="visualizer" aria-label="Visualizer">
+        <span class="ico-wrap" data-icon="activity"></span><span>Visualizer</span>
+      </button>
+    </div>
     <div class="fp-tabs">
       <button class="btn btn-sm btn-ghost" type="button" data-action="ab" data-bind="ab">A–B</button>
       <a class="btn btn-sm btn-ghost" href="embed-generator/">Embed</a>
       <a class="btn btn-sm btn-ghost" href="tools/">Tools</a>
     </div>
+  </div>
+
+  <div class="fp-panel" id="fpPanel" hidden aria-label="Player panel">
+    <div class="fp-panel-head">
+      <strong id="fpPanelTitle">Equalizer</strong>
+      <button class="icon-btn sm" type="button" data-action="fp-panel-close" aria-label="Close panel"><span class="ico-wrap" data-icon="x"></span></button>
+    </div>
+    <div class="fp-panel-body" id="fpPanelBody"></div>
   </div>
 </div>
 
@@ -607,6 +622,6 @@
   </div>
 </noscript>
 
-<script type="module" src="src/app.js?v=1.5.0"></script>
+<script type="module" src="src/app.js?v=1.6.0"></script>
 </body>
 </html>

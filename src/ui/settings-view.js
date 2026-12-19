@@ -129,10 +129,16 @@ export async function renderSettings() {
   host.append(section("Sound",
     row("Sound Lab", activeEffects.length ? `Active: ${activeEffects.join(" · ")}` : "No processing — audio plays exactly as recorded.", el("div", { class: "row", style: { gap: "8px" } },
       el("span", { class: `badge ${activeEffects.length ? "badge-accent" : ""}`, text: settings.soundPreset && settings.soundPreset !== "original" ? settings.soundPreset : "original" }),
-      el("button", { class: "btn btn-sm", type: "button", onclick: () => { location.hash = "#/spatial"; } }, "Open Sound Lab"),
+      el("button", { class: "btn btn-sm", type: "button", onclick: async () => {
+        const [{ openFullPlayer }, { openFpPanel }] = await Promise.all([import("./playerbar.js"), import("./fppanel.js")]);
+        openFullPlayer(); openFpPanel("spatial");
+      } }, "Open Sound Lab"),
     )),
     row("Equalizer", settings.eqEnabled ? `${settings.eqBandCount}-band · ${settings.eqPreset}` : "Bypassed", el("button", {
-      class: "btn btn-sm", type: "button", onclick: () => { location.hash = "#/equalizer"; },
+      class: "btn btn-sm", type: "button", onclick: async () => {
+        const [{ openFullPlayer }, { openFpPanel }] = await Promise.all([import("./playerbar.js"), import("./fppanel.js")]);
+        openFullPlayer(); openFpPanel("equalizer");
+      },
     }, "Open equalizer")),
     row("Reset all processing", "Turns off EQ, lo-fi, 3D audio, reverb and returns speed to 1×.", el("button", {
       class: "btn btn-sm btn-danger", type: "button",

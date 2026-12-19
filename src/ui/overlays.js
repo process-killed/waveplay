@@ -7,6 +7,7 @@ import { icon } from "./icons.js";
 import { modal, toast } from "./feedback.js";
 import { showView } from "./router.js";
 import { speedDialog, openFullPlayer, closeFullPlayer, syncPlayerUI } from "./playerbar.js";
+import { openFpPanel } from "./fppanel.js";
 import { playFromList } from "./trackrow.js";
 import { canInstall, promptInstall, showInstallHelp } from "../pwa/pwa.js";
 import { page } from "../core/paths.js";
@@ -25,8 +26,9 @@ function commands() {
     { label: "Go to Home", icon: "home", run: () => showView("home", { push: true }) },
     { label: "Go to Library", icon: "music", run: () => showView("library", { push: true }) },
     { label: "Go to Playlists", icon: "list", run: () => showView("playlists", { push: true }) },
-    { label: "Go to Visualizer", icon: "activity", run: () => showView("visualizer", { push: true }) },
-    { label: "Go to Equalizer", icon: "sliders", run: () => showView("equalizer", { push: true }) },
+    { label: "Equalizer (in player)", icon: "sliders", run: () => { openFullPlayer(); openFpPanel("equalizer"); } },
+    { label: "Sound Lab (in player)", icon: "headphones", run: () => { openFullPlayer(); openFpPanel("spatial"); } },
+    { label: "Visualizer (in player)", icon: "activity", run: () => { openFullPlayer(); openFpPanel("visualizer"); } },
     { label: "Go to Settings", icon: "settings", run: () => showView("settings", { push: true }) },
     { label: "Add files to library", icon: "upload", run: () => $("#fileInput") && $("#fileInput").click() },
     { label: "Embed generator", icon: "code", run: () => { location.href = page("embed-generator/"); } },
