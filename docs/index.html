@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Developer Docs – Embed a WavePlay Audio Player | API, Parameters &amp; Examples</title>
+<meta name="description" content="WavePlay developer documentation: embed an audio player with one iframe, every URL parameter, 5 layouts, chapters, playlists, the postMessage JavaScript API and copy-paste recipes.">
+<link rel="canonical" href="https://waveplay-9v0.pages.dev/docs/">
+<meta name="theme-color" content="#0b0d12">
+<meta name="color-scheme" content="dark light">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="WavePlay">
+<meta property="og:title" content="Developer Docs – Embed a WavePlay Audio Player">
+<meta property="og:description" content="One iframe, 28 parameters, 5 layouts, chapters, playlists and a JavaScript API. Everything you need to ship an audio player.">
+<meta property="og:url" content="https://waveplay-9v0.pages.dev/docs/">
+<meta property="og:image" content="https://waveplay-9v0.pages.dev/assets/images/og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Developer Docs – WavePlay">
+<meta name="twitter:description" content="Embed a WavePlay audio player with one iframe. Parameters, layouts, chapters, playlist and JavaScript API.">
+<meta name="twitter:image" content="https://waveplay-9v0.pages.dev/assets/images/og-cover.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/css/base.css?v=1.10.0">
+<link rel="stylesheet" href="../assets/css/pages.css?v=1.10.0">
+</head>
+<body>
+<header class="site-header">
+  <div class="page-wrap">
+    <a class="brand" href="../" aria-label="WavePlay home">
+      <img src="../assets/icons/icon-96.png" alt="WavePlay logo" width="34" height="34">
+      <span class="brand-text"><span class="brand-name">WavePlay</span><span class="brand-sub">Audio player</span></span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="../">Home</a><a href="../mp3-player/">MP3 player</a><a href="../audio-url-player/" class="hide-sm">Audio URL player</a><a href="../embed-generator/">Embed generator</a><a href="../tools/">Audio tools</a><a href="../docs/" aria-current="page">Docs</a><a href="../help/">Help</a>
+      <a class="btn btn-sm btn-primary" href="../" style="margin-left:8px">Open player</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page-body">
+<div class="page-wrap">
+
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../">Home</a><span>/</span>Developer docs</nav>
+
+  <div class="page-hero">
+    <h1>Developer docs</h1>
+    <p class="lead">One <code>&lt;iframe&gt;</code> gives you a working audio player: playlists, chapters, waveforms, themes and a JavaScript API. No npm package, no build step, no API key, no backend.</p>
+    <div class="page-actions">
+      <a class="btn btn-primary" href="#quickstart">Quick start</a>
+      <a class="btn" href="#parameters">All parameters</a>
+      <a class="btn" href="../embed-generator/">Visual generator</a>
+    </div>
+  </div>
+
+  <div class="docs-layout">
+    <!-- ---------------- TOC ---------------- -->
+    <aside class="docs-toc" aria-label="On this page">
+      <div class="docs-search">
+        <input type="search" id="docSearch" placeholder="Filter parameters…" aria-label="Filter parameters" autocomplete="off">
+        <kbd>/</kbd>
+      </div>
+      <nav id="docToc">
+        <a href="#quickstart" class="active">Quick start</a>
+        <a href="#layouts">Layouts</a>
+        <a href="#parameters">Parameters</a>
+        <a href="#recipes">Recipes</a>
+        <a href="#javascript">JavaScript API</a>
+        <a href="#events">Events</a>
+        <a href="#links">Direct links</a>
+        <a href="#limits">Limits &amp; CORS</a>
+        <a href="#selfhost">Self-hosting</a>
+        <a href="#troubleshooting">Troubleshooting</a>
+        <a href="#changelog">Changelog</a>
+      </nav>
+      <div class="docs-toc-foot">
+        <span class="badge">v1.10.0</span>
+        <a href="https://github.com/process-killed" target="_blank" rel="noopener">Source on GitHub</a>
+      </div>
+    </aside>
+
+    <!-- ---------------- CONTENT ---------------- -->
+    <main class="docs-body">
+
+      <section id="quickstart">
+        <h2>Quick start</h2>
+        <p>Paste this anywhere HTML is allowed — a blog post, a docs page, a CMS block. Replace the URL with a <strong>direct</strong> audio link (one that ends in <code>.mp3</code>, <code>.m4a</code>, <code>.ogg</code>, <code>.wav</code>, <code>.flac</code> or <code>.m3u8</code>).</p>
+
+        <div class="doc-code">
+          <button class="doc-copy" type="button" data-copy>&#128203; Copy</button>
+          <pre><code>&lt;iframe
+  src="https://waveplay-9v0.pages.dev/embed?url=https%3A%2F%2Fexample.com%2Fsong.mp3"
+  width="100%" height="180"
+  allow="autoplay; encrypted-media"
+  loading="lazy"
+  title="WavePlay audio player"
+  style="border:0;border-radius:16px;"&gt;&lt;/iframe&gt;</code></pre>
+        </div>
+
+        <p class="doc-note"><strong>Two rules that save hours:</strong> the audio link must be URL-encoded (spaces, <code>?</code> and <code>&amp;</code> break unencoded URLs), and it must point at a media file, not at a web page that contains a player.</p>
+
+        <div class="doc-demo">
+          <div class="doc-demo-head"><span>Live result</span><a href="#" data-open-demo="layout=compact&wave=1">open in a tab ↗</a></div>
+          <iframe class="demo-frame" data-demo="layout=compact&wave=1" height="180" title="WavePlay embed demo" loading="lazy"></iframe>
+        </div>
+
+        <h3>Don't want to type URLs?</h3>
+        <p>Open the <a href="../embed-generator/">visual generator</a>, paste your link, pick a look and copy the finished code. Everything below is what that generator writes for you.</p>
+      </section>
+
+      <section id="layouts">
+        <h2>Layouts</h2>
+        <p>One parameter changes the shape: <code>layout=compact | full | minimal | bar | bubble</code>. Pick the one that matches the space you have.</p>
+
+        <div class="doc-layout-grid">
+          <div class="doc-layout-card">
+            <div class="doc-demo-head"><strong>compact</strong><span>default · 180px</span></div>
+            <iframe class="demo-frame" data-demo="layout=compact&wave=1" height="150" title="Compact layout"></iframe>
+            <p class="hint">Artwork, title, waveform and controls. Best general-purpose choice.</p>
+          </div>
+          <div class="doc-layout-card">
+            <div class="doc-demo-head"><strong>bar</strong><span>slim · 96px</span></div>
+            <iframe class="demo-frame" data-demo="layout=bar&skip=15" height="96" title="Bar layout"></iframe>
+            <p class="hint">Single row — podcast footers, sticky bars, narrow sidebars.</p>
+          </div>
+          <div class="doc-layout-card">
+            <div class="doc-demo-head"><strong>bubble</strong><span>floating · 260px</span></div>
+            <iframe class="demo-frame" data-demo="layout=bubble&transparent=1&powered=0" height="250" title="Bubble layout"></iframe>
+            <p class="hint">Circular cover with centred controls, for hero sections and light pages.</p>
+          </div>
+          <div class="doc-layout-card">
+            <div class="doc-demo-head"><strong>full</strong><span>210px</span></div>
+            <iframe class="demo-frame" data-demo="layout=full&wave=1&progress=1" height="200" title="Full layout"></iframe>
+            <p class="hint">Large artwork with everything visible — good for episode pages.</p>
+          </div>
+          <div class="doc-layout-card">
+            <div class="doc-demo-head"><strong>minimal</strong><span>120px</span></div>
+            <iframe class="demo-frame" data-demo="layout=minimal" height="110" title="Minimal layout"></iframe>
+            <p class="hint">Title and play button only. The quietest option.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="parameters">
+        <h2>Parameters</h2>
+        <p>Everything is a query parameter on the <code>/embed</code> URL. Boolean flags accept <code>1</code> / <code>0</code> (also <code>true</code>/<code>false</code>, <code>on</code>/<code>off</code>). Anything you leave out uses the default shown.</p>
+
+        <h3>Source</h3>
+        <table class="param-table" data-group="source">
+          <thead><tr><th>Parameter</th><th>Default</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>url</code></td><td>—</td><td>A single direct audio URL. Required unless you use <code>urls</code>.</td></tr>
+            <tr><td><code>urls</code></td><td>—</td><td>Up to 20 URLs separated by <code>|</code>. Turns the player into a playlist with next/previous.</td></tr>
+            <tr><td><code>title</code></td><td>from file</td><td>Override the displayed title (max 120 chars).</td></tr>
+            <tr><td><code>artist</code></td><td>from file</td><td>Override the artist line.</td></tr>
+            <tr><td><code>start</code></td><td><code>0</code></td><td>Start position: <code>90</code> seconds or <code>1:30</code>.</td></tr>
+            <tr><td><code>end</code></td><td>—</td><td>Stop at this time. Useful for clips of a long file.</td></tr>
+            <tr><td><code>preview</code></td><td><code>0</code></td><td>Play only N seconds from <code>start</code>, then stop. Store/catalogue previews.</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Layout &amp; appearance</h3>
+        <table class="param-table" data-group="layout">
+          <thead><tr><th>Parameter</th><th>Default</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>layout</code></td><td><code>compact</code></td><td><code>compact</code>, <code>full</code>, <code>minimal</code>, <code>bar</code>, <code>bubble</code>.</td></tr>
+            <tr><td><code>theme</code></td><td><code>dark</code></td><td><code>dark</code>, <code>light</code>, or <code>auto</code> to follow the visitor's system.</td></tr>
+            <tr><td><code>accent</code></td><td><code>#8b7cff</code></td><td>Main colour (hex). Buttons, waveform, sliders.</td></tr>
+            <tr><td><code>accent2</code></td><td>—</td><td>Second colour for gradients and the played part of the waveform.</td></tr>
+            <tr><td><code>radius</code></td><td><code>16</code></td><td>Corner radius in px, 0–40.</td></tr>
+            <tr><td><code>transparent</code></td><td><code>0</code></td><td>Drop the background so your page shows through.</td></tr>
+            <tr><td><code>art</code></td><td><code>1</code></td><td>Show artwork (embedded cover, or a generated colour tile).</td></tr>
+            <tr><td><code>info</code></td><td><code>1</code></td><td>Show title and artist.</td></tr>
+            <tr><td><code>marquee</code></td><td><code>0</code></td><td>Scroll long titles instead of truncating them.</td></tr>
+            <tr><td><code>powered</code></td><td><code>1</code></td><td>Show the small “WavePlay” credit link.</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Playback</h3>
+        <table class="param-table" data-group="playback">
+          <thead><tr><th>Parameter</th><th>Default</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>progress</code></td><td><code>1</code></td><td>Show the seek bar with current/total time.</td></tr>
+            <tr><td><code>wave</code></td><td><code>0</code></td><td>Draw a waveform. With CORS it uses the real peaks and fills as it plays; click to seek.</td></tr>
+            <tr><td><code>volume</code></td><td><code>0.9</code></td><td>Initial volume, 0–1.</td></tr>
+            <tr><td><code>speed</code></td><td><code>1</code></td><td>Initial playback rate, 0.25–3.</td></tr>
+            <tr><td><code>autoplay</code></td><td><code>0</code></td><td>Ask to start automatically. Browsers may refuse without a user gesture — the play button always works.</td></tr>
+            <tr><td><code>loop</code></td><td><code>0</code></td><td>Repeat the current track forever.</td></tr>
+            <tr><td><code>skip</code></td><td><code>0</code></td><td>Adds ±N second buttons (0–120).</td></tr>
+            <tr><td><code>dl</code></td><td><code>1</code></td><td>Show a download button.</td></tr>
+            <tr><td><code>share</code></td><td><code>0</code></td><td>Show a share button (Web Share, or copy-link fallback).</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Advanced features</h3>
+        <table class="param-table" data-group="features">
+          <thead><tr><th>Parameter</th><th>Default</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>chapters</code></td><td>—</td><td><code>0:00=Intro|1:30=Verse</code> — a jump list in the options sheet.</td></tr>
+            <tr><td><code>playlist</code></td><td><code>0</code></td><td>With <code>urls</code>, adds a track list to the options sheet.</td></tr>
+            <tr><td><code>ab</code></td><td><code>0</code></td><td>A–B loop button (set A, set B, clear).</td></tr>
+            <tr><td><code>sleep</code></td><td><code>0</code></td><td>Sleep timer in minutes; fades out and pauses.</td></tr>
+            <tr><td><code>speedBtn</code></td><td><code>0</code></td><td>Speed chips (0.75×–2×) in the options sheet.</td></tr>
+            <tr><td><code>volumeSlider</code></td><td><code>0</code></td><td>Volume slider in the options sheet.</td></tr>
+          </tbody>
+        </table>
+        <p class="doc-note">The <strong>⋯</strong> button opens the options sheet. If you enable none of the sheet features it still works — it simply has fewer rows.</p>
+      </section>
+
+      <section id="recipes">
+        <h2>Copy-paste recipes</h2>
+
+        <h3>Podcast bar with chapters</h3>
+        <div class="doc-code">
+          <button class="doc-copy" type="button" data-copy>&#128203; Copy</button>
+          <pre><code>&lt;iframe src="https://waveplay-9v0.pages.dev/embed?url=EPISODE_URL&amp;layout=bar&amp;skip=30&amp;chapters=0%3A00%3DIntro%7C6%3A20%3DInterview%7C24%3A10%3DWrap-up"
+  width="100%" height="96" style="border:0;border-radius:12px"
+  title="Episode player" loading="lazy"&gt;&lt;/iframe&gt;</code></pre>
+        </div>
+
+        <h3>Playlist of three tracks</h3>
+        <div class="doc-code">
+          <button class="doc-copy" type="button" data-copy>&#128203; Copy</button>
+          <pre><code>&lt;iframe src="https://waveplay-9v0.pages.dev/embed?urls=URL_1%7CURL_2%7CURL_3&amp;playlist=1&amp;layout=compact"
+  width="100%" height="180" style="border:0;border-radius:16px"
+  title="Playlist player" loading="lazy"&gt;&lt;/iframe&gt;</code></pre>
+        </div>
+
+        <h3>30-second preview clip</h3>
+        <div class="doc-code">
+          <button class="doc-copy" type="button" data-copy>&#128203; Copy</button>
+          <pre><code>&lt;iframe src="https://waveplay-9v0.pages.dev/embed?url=SONG_URL&amp;start=1%3A00&amp;preview=30&amp;dl=0&amp;powered=0"
+  width="100%" height="180" style="border:0;border-radius:16px"
+  title="Preview player" loading="lazy"&gt;&lt;/iframe&gt;</code></pre>
+        </div>
+
+        <h3>Transparent bubble for a light page</h3>
+        <div class="doc-code">
+          <button class="doc-copy" type="button" data-copy>&#128203; Copy</button>
+          <pre><code>&lt;iframe src="https://waveplay-9v0.pages.dev/embed?url=SONG_URL&amp;layout=bubble&amp;theme=light&amp;transparent=1&amp;radius=24&amp;powered=0"
+  width="320" height="260" style="border:0"
+  title="Audio player" loading="lazy"&gt;&lt;/iframe&gt;</code></pre>
+        </div>
+
+        <h3>Brand-matched colours</h3>
+        <div class="doc-code">
+          <button class="doc-copy" type="button" data-copy>&#128203; Copy</button>
+          <pre><code>&amp;theme=light&amp;accent=%23e11d48&amp;accent2=%23f59e0b&amp;radius=10</code></pre>
+        </div>
+        <p class="doc-note">Hex colours must be encoded in the URL: <code>#e11d48</code> becomes <code>%23e11d48</code>. Unencoded, everything after <code>#</code> is treated as a fragment and lost.</p>
+      </section>
+
+      <section id="javascript">
+        <h2>JavaScript API</h2>
+        <p>Two ways to drive the player from your page. Both are optional — the iframe works on its own.</p>
+
+        <h3>1. postMessage (works cross-origin)</h3>
+        <p>Send a message to the iframe's <code>contentWindow</code>:</p>
+        <div class="doc-code">
+          <button class="doc-copy" type="button" data-copy>&#128203; Copy</button>
+          <pre><code>const player = document.querySelector('#my-waveplay');   // your iframe
+
+// commands
+player.contentWindow.postMessage({ source: 'waveplay-parent', action: 'play' }, '*');
+player.contentWindow.postMessage({ source: 'waveplay-parent', action: 'seek', time: 42 }, '*');
+player.contentWindow.postMessage({ source: 'waveplay-parent', action: 'volume', value: 0.5 }, '*');
+player.contentWindow.postMessage({ source: 'waveplay-parent', action: 'track', index: 2 }, '*');
+
+// listen to the player
+window.addEventListener('message', (event) =&gt; {
+  const data = event.data;
+  if (!data || data.source !== 'waveplay-embed') return;
+  if (data.event === 'time') console.log(data.time, '/', data.duration);
+});</code></pre>
+        </div>
+
+        <table class="param-table" data-group="commands">
+          <thead><tr><th>action</th><th>Extra fields</th><th>Effect</th></tr></thead>
+          <tbody>
+            <tr><td><code>play</code> / <code>pause</code> / <code>toggle</code></td><td>—</td><td>Transport control.</td></tr>
+            <tr><td><code>seek</code></td><td><code>time</code> (seconds)</td><td>Jump to a position.</td></tr>
+            <tr><td><code>track</code></td><td><code>index</code> (0-based)</td><td>Jump to a track in a <code>urls</code> playlist.</td></tr>
+            <tr><td><code>volume</code></td><td><code>value</code> (0–1)</td><td>Set volume.</td></tr>
+            <tr><td><code>rate</code></td><td><code>rate</code> (0.25–3)</td><td>Set playback speed.</td></tr>
+            <tr><td><code>next</code> / <code>prev</code></td><td>—</td><td>Move through the playlist.</td></tr>
+          </tbody>
+        </table>
+
+        <h3>2. Direct object (same-origin only)</h3>
+        <div class="doc-code">
+          <button class="doc-copy" type="button" data-copy>&#128203; Copy</button>
+          <pre><code>const api = iframe.contentWindow.waveplayEmbed;
+api.play();
+api.seek(30);
+api.rate(1.25);
+console.log(api.state);   // { playing, time, duration, index, tracks, rate, title, error }</code></pre>
+        </div>
+        <p class="doc-note">This only works when the player is on the same origin as your page. For anything else use <code>postMessage</code>.</p>
+      </section>
+
+      <section id="events">
+        <h2>Events the player sends</h2>
+        <p>Each message has <code>source: "waveplay-embed"</code> and an <code>event</code> name:</p>
+        <table class="param-table" data-group="events">
+          <thead><tr><th>event</th><th>Payload</th><th>When</th></tr></thead>
+          <tbody>
+            <tr><td><code>ready</code></td><td><code>tracks</code>, <code>duration</code></td><td>Metadata loaded, player usable.</td></tr>
+            <tr><td><code>play</code> / <code>pause</code></td><td>—</td><td>Transport state changed.</td></tr>
+            <tr><td><code>time</code></td><td><code>time</code>, <code>duration</code></td><td>Roughly four times a second while playing.</td></tr>
+            <tr><td><code>seek</code></td><td><code>time</code></td><td>The listener moved the position.</td></tr>
+            <tr><td><code>rate</code></td><td><code>rate</code></td><td>Speed changed.</td></tr>
+            <tr><td><code>ended</code></td><td>—</td><td>Track finished (or the <code>end</code> point was reached).</td></tr>
+            <tr><td><code>sleep</code></td><td>—</td><td>Sleep timer fired.</td></tr>
+            <tr><td><code>error</code></td><td><code>message</code></td><td>The link could not be played.</td></tr>
+          </tbody>
+        </table>
+        <p class="doc-note"><strong>Security:</strong> the embed only acts on the actions listed above and never sends your page anything except playback state. It does not read the parent document.</p>
+      </section>
+
+      <section id="links">
+        <h2>Direct links</h2>
+        <p>Two routes exist for sharing, and neither needs an account:</p>
+        <table class="param-table" data-group="routes">
+          <thead><tr><th>Route</th><th>What it shows</th></tr></thead>
+          <tbody>
+            <tr><td><code>/play?url=…</code></td><td>A full page for one audio link: artwork, title, source, big play button, “add to library”, embed shortcut. Good for sharing in a chat.</td></tr>
+            <tr><td><code>/embed?url=…</code></td><td>The bare player, no page chrome. This is what the iframe loads.</td></tr>
+            <tr><td><code>/#/library</code></td><td>The player app itself (library, playlists, Sound Lab).</td></tr>
+          </tbody>
+        </table>
+        <p>Both routes are <code>noindex</code>: playback and embed URLs carry arbitrary user links and must never be indexed.</p>
+      </section>
+
+      <section id="limits">
+        <h2>Limits &amp; CORS</h2>
+        <p>These are browser rules, not missing features — know them before you promise a client something.</p>
+        <ul class="doc-list">
+          <li><strong>Direct media only.</strong> A page URL that contains a player returns HTML, not audio. The embed says so instead of failing silently.</li>
+          <li><strong>CORS.</strong> Reading the file's bytes (real waveform, metadata) needs <code>Access-Control-Allow-Origin</code> from the audio host. Without it, playback still works; the waveform falls back to a decorative strip.</li>
+          <li><strong>Range requests.</strong> If the host does not send <code>Accept-Ranges</code>, seeking restarts the file — the embed disables the seek bar and explains why.</li>
+          <li><strong>Autoplay.</strong> Browsers block sound without a user gesture. <code>autoplay=1</code> is a request, not a guarantee.</li>
+          <li><strong>Codecs.</strong> MP3, WAV, OGG/Opus and M4A/AAC play almost everywhere; FLAC not in old Safari; WMA, AMR and DRM never. See <a href="../help/#errors">format support</a>.</li>
+          <li><strong>No circumvention.</strong> Private, paid or DRM-protected streams are not supported and never will be.</li>
+        </ul>
+      </section>
+
+      <section id="selfhost">
+        <h2>Self-hosting</h2>
+        <p>WavePlay is a static site — no server code, no build step. Fork it, upload it, done.</p>
+        <div class="doc-code">
+          <button class="doc-copy" type="button" data-copy>&#128203; Copy</button>
+          <pre><code># 1. serve locally
+python3 -m http.server 8080
+
+# 2. point canonicals / sitemap at your domain
+python3 scripts/set-site-url.py https://audio.example.com
+
+# 3. deploy the folder to Cloudflare Pages, GitHub Pages, Netlify or S3
+#    build command: (none)   output directory: /</code></pre>
+        </div>
+        <p>After deploying, every embed URL on your site changes host — update them with a search/replace of the old domain, or keep using the public deployment for embeds.</p>
+        <p class="doc-note">The community gate on first launch is configurable in <code>src/support/gate.js</code> (<code>GATE_CONFIG.enabled</code>). It is user-confirmed by design — a static site cannot verify Telegram membership.</p>
+      </section>
+
+      <section id="troubleshooting">
+        <h2>Troubleshooting</h2>
+        <table class="param-table" data-group="trouble">
+          <thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead>
+          <tbody>
+            <tr><td>Player shows “This link is a web page”</td><td>The URL returns HTML</td><td>Use the direct media URL from that page.</td></tr>
+            <tr><td>Nothing plays until you press play</td><td>Autoplay policy</td><td>Expected. Keep <code>autoplay=0</code> and let the visitor start it.</td></tr>
+            <tr><td>Waveform is a plain strip</td><td>No CORS on the audio host</td><td>Expected. Playback is unaffected.</td></tr>
+            <tr><td>Seek bar is greyed out</td><td>Host sends no <code>Accept-Ranges</code></td><td>Serve the file from a host that supports range requests.</td></tr>
+            <tr><td>Colours look wrong</td><td><code>#</code> not encoded</td><td>Write <code>%23e11d48</code>.</td></tr>
+            <tr><td>Two accents do nothing</td><td><code>accent2</code> only affects gradients and the played waveform</td><td>Add <code>wave=1</code> to see it.</td></tr>
+            <tr><td>Chapter list is empty</td><td>Bad separator</td><td>Use <code>time=label</code> pairs joined by <code>|</code>, e.g. <code>0:00=Intro|2:30=Chorus</code>.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="changelog">
+        <h2>Changelog</h2>
+        <div class="doc-changelog">
+          <div><span class="badge badge-accent">1.9.0</span><p>Chapters, playlist list, A–B loop, sleep timer, preview/stop points, speed &amp; volume in the options sheet, played-progress waveform, postMessage API, seekability detection.</p></div>
+          <div><span class="badge">1.4.0</span><p>Embed v2: playlist URLs, five layouts, real waveform, share/powered flags, gradient covers.</p></div>
+          <div><span class="badge">1.0.0</span><p>First release: URL player, library, playlists, equalizer, visualizer, tools, PWA, SEO.</p></div>
+        </div>
+      </section>
+
+      <div class="cta-band">
+        <div>
+          <h2>Ship it</h2>
+          <p>Generate the iframe visually, or copy a recipe above.</p>
+        </div>
+        <div class="row wrap" style="gap:8px">
+          <a class="btn btn-primary" href="../embed-generator/">Open the generator</a>
+          <a class="btn" href="../support/">Ask a question</a>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+</div>
+
+<footer class="site-footer">
+  <div class="page-wrap">
+    <div class="cols">
+      <div>
+        <div class="row" style="gap:10px;margin-bottom:8px">
+          <img src="../assets/icons/icon-96.png" alt="" width="28" height="28" style="border-radius:8px">
+          <strong style="color:var(--text)">WavePlay</strong>
+        </div>
+        <p class="small" style="color:var(--muted-2);margin:0 0 10px">Your music. Your browser. Your control.<br>Free online audio player — nothing leaves your device.</p>
+        <a href="https://github.com/process-killed" rel="noopener" target="_blank">GitHub</a>
+        <a href="https://t.me/Process_killed" rel="noopener" target="_blank">Telegram community</a>
+      </div>
+      <div><h4>Player</h4><a href="../audio-url-player/">Audio URL player</a><a href="../mp3-player/">MP3 player</a><a href="../online-audio-player/">Online audio player</a><a href="../">Open the app</a></div>
+      <div><h4>Developers</h4><a href="../docs/">Developer docs</a><a href="../embed-generator/">Embed generator</a><a href="../tools/">Audio tools</a><a href="../audio-embed-generator/">Embed code guide</a></div>
+      <div><h4>Project</h4><a href="../help/">Help centre</a><a href="../support/">Support</a><a href="../privacy/">Privacy policy</a><a href="../terms/">Terms of use</a></div>
+    </div>
+    <div class="fine">
+      <span>© 2026 WavePlay. Built by <a href="https://github.com/process-killed" rel="noopener" target="_blank" style="display:inline">process-killed</a>.</span>
+      <span>Version 1.10.0 · browser-only audio player</span>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="../src/pages/docs.js?v=1.10.0"></script>
+</body>
+</html>

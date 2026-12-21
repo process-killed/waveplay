@@ -1,7 +1,7 @@
 /* WavePlay service worker — app shell caching, honest offline behaviour.
  * Never caches remote audio, range requests, or non-GET traffic.
  */
-const VERSION = "waveplay-v1.9.0";
+const VERSION = "waveplay-v1.10.0";
 const PRECACHE = [
   "./",
   "./.nojekyll",
@@ -29,6 +29,7 @@ const PRECACHE = [
   "./assets/icons/maskable-512.png",
   "./audio-embed-generator/index.html",
   "./audio-url-player/index.html",
+  "./docs/index.html",
   "./embed-generator/index.html",
   "./embed/index.html",
   "./help/index.html",
@@ -53,6 +54,7 @@ const PRECACHE = [
   "./src/core/settings.js",
   "./src/library/db.js",
   "./src/library/library.js",
+  "./src/pages/docs.js",
   "./src/pages/embed-generator.js",
   "./src/pages/embed.js",
   "./src/pages/play.js",
@@ -83,6 +85,7 @@ const PRECACHE = [
   "./tools/index.html",
   "audio-embed-generator/",
   "audio-url-player/",
+  "docs/",
   "embed-generator/",
   "embed/",
   "help/",
