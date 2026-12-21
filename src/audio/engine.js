@@ -118,6 +118,13 @@ export class AudioEngine extends EventTarget {
       return b.length ? b.end(b.length - 1) : 0;
     } catch { return 0; }
   }
+  /** False when the host sends no Accept-Ranges: writing currentTime would restart the file. */
+  get isSeekable() {
+    try {
+      const s = this.active.seekable;
+      return s.length > 0 && s.end(s.length - 1) > 0;
+    } catch { return false; }
+  }
   get canUseFx() { return this.mode === "fx"; }
   get analyser() { return this.nodes ? this.nodes.analyser : null; }
   get hasFxGraph() { return !!this.nodes; }

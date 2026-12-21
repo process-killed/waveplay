@@ -66,7 +66,9 @@ export function syncPlayerUI() {
   for (const n of bind("seek")) {
     if (!seeking) n.value = String(dur ? Math.round((cur / dur) * 1000) : 0);
     n.style.setProperty("--fill", `${pct}%`);
-    n.disabled = live || !dur;
+    const seekable = engine.isSeekable;
+    n.disabled = live || !dur || !seekable;
+    n.title = !seekable && !live ? "This audio host does not support seeking" : "";
     n.setAttribute("aria-valuetext", live ? "Live stream" : `${fmtTime(cur)} of ${fmtTime(dur)}`);
   }
   for (const n of bind("progress")) n.style.setProperty("--fill", `${pct}%`);

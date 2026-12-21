@@ -5,7 +5,7 @@
 WavePlay is a complete, production-ready audio player that runs entirely in the browser. No backend, no accounts, no database, no API keys, no uploads. Local files and direct audio URLs are played, organised, equalised, visualised and embedded — all on the user's device.
 
 - **SEO title:** WavePlay – Free Online Audio Player | Play MP3, Music & Audio Links
-- **Version:** 1.8.0 (build 2026-12-17)
+- **Version:** 1.9.0 (build 2026-12-17)
 - **Stack:** HTML5, modern CSS, vanilla ES modules, Web Audio API, IndexedDB, Service Worker, Web App Manifest
 - **Deployment:** any static host (Cloudflare Pages, GitHub Pages, Netlify, S3, nginx)
 
