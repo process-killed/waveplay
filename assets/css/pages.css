@@ -862,3 +862,7 @@ body.embedded .page-hero h1 { font-size: 1.5rem; }
   #docToc::-webkit-scrollbar { display: none; }
   #docToc a { flex: 0 0 auto; }
 }
+
+/* custom embed background */
+body.has-bg, body.has-bg .embed-root { background: var(--embed-bg, #0b0d12) !important; }
+body.has-bg .embed-player { background: color-mix(in srgb, var(--embed-bg, #0b0d12) 92%, #ffffff 8%); }

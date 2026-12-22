@@ -258,8 +258,10 @@ export class AudioEngine extends EventTarget {
   }
 
   async play() {
-    if (this.mode === "fx") await this.ensureGraph();
-    await this.resumeContext();
+    // The Web Audio graph is only created when an effect or the analyser needs
+    // it — plain playback stays on the element, which is what keeps low-end
+    // phones from crackling.
+    if (this.nodes) await this.resumeContext();
     // a track that reached its end restarts from the top instead of doing nothing
     const dur = this.duration;
     if (dur > 0 && this.active.currentTime >= dur - 0.05) {
@@ -268,6 +270,7 @@ export class AudioEngine extends EventTarget {
     this.stopFade();
     this.el.volume = this.userVolume;
     try {
+      this.el.preload = "auto";
       await this.el.play();
       await this.resumeContext();
       this._startOrbit();
@@ -367,7 +370,8 @@ export class AudioEngine extends EventTarget {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
     try {
-      const ctx = new AC();
+      // 'playback' asks the browser for a larger buffer: fewer underruns/glitches.
+      const ctx = new AC({ latencyHint: "playback" });
       this.ctx = ctx;
       const source = ctx.createMediaElementSource(this.fx);
       const preamp = ctx.createGain();
@@ -420,7 +424,7 @@ export class AudioEngine extends EventTarget {
 
       const stereo = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
       const analyser = ctx.createAnalyser();
-      analyser.fftSize = 2048;
+      analyser.fftSize = (typeof window !== "undefined" && window.innerWidth < 900) ? 1024 : 2048;
       analyser.smoothingTimeConstant = 0.8;
       const master = ctx.createGain();
       master.gain.value = 0.0001;
@@ -489,13 +493,13 @@ export class AudioEngine extends EventTarget {
   _impulse(seconds = 2.4, decay = 2.6) {
     const ctx = this.ctx;
     const rate = ctx.sampleRate;
-    const len = Math.max(1, Math.floor(rate * seconds));
-    const buf = ctx.createBuffer(2, len, rate);
-    for (let ch = 0; ch < 2; ch++) {
-      const data = buf.getChannelData(ch);
-      for (let i = 0; i < len; i++) {
-        data[i] = (Math.random() * 2 - 1) * (1 - i / len) ** decay;
-      }
+    // Mono impulse halves convolution cost — inaudible difference on a phone
+    // speaker, and it keeps reverb from starving the audio thread.
+    const len = Math.max(1, Math.floor(rate * Math.min(seconds, 2.6)));
+    const buf = ctx.createBuffer(1, len, rate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      data[i] = (Math.random() * 2 - 1) * (1 - i / len) ** decay;
     }
     return buf;
   }

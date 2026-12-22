@@ -73,6 +73,9 @@ const opts = {
   marquee: flag("marquee", false),
   title: (q.get("title") || "").slice(0, 120),
   artist: (q.get("artist") || "").slice(0, 120),
+  cover: safeHttpUrl(q.get("cover") || "") ? q.get("cover") : "",
+  bg: /^#[0-9a-f]{6}$/i.test(q.get("bg") || "") ? q.get("bg") : "",
+  muted: flag("muted", false),
 };
 
 // a preview length is just an end point relative to the start
@@ -89,6 +92,12 @@ document.documentElement.dataset.theme = resolvedTheme;
 document.documentElement.style.setProperty("--accent", opts.accent);
 if (opts.accent2) document.documentElement.style.setProperty("--accent-2", opts.accent2);
 document.body.dataset.bg = opts.transparent ? "transparent" : "solid";
+if (opts.bg) {
+  document.documentElement.style.setProperty("--embed-bg", opts.bg);
+  document.body.style.setProperty("--embed-bg", opts.bg);
+  document.body.classList.add("has-bg");
+}
+if (opts.muted) engine.setMuted(true);
 
 let index = 0;
 let track = { title: "", artist: "", album: "", duration: 0, picture: null };
@@ -315,6 +324,10 @@ function setSleep(minutes) {
 
 function bindEvents(seek, cur, dur, actions) {
   $("#epPlay")?.addEventListener("click", async () => {
+    if (opts.muted && engine.el.muted) {
+      engine.setMuted(false);
+      $("#epMute").innerHTML = icon("volume");
+    }
     if (engine.paused) await engine.play();
     else engine.pause();
   });
@@ -423,7 +436,10 @@ function paintMeta() {
   if (s) s.textContent = [track.artist, track.album].filter(Boolean).join(" · ") || (opts.urls[index] ? prettyHost(opts.urls[index].href) : "");
   const art = $("#epArt");
   if (art) {
-    if (track.picture) {
+    if (opts.cover) {
+      art.innerHTML = "";
+      art.append(el("img", { src: opts.cover, alt: "", loading: "lazy", decoding: "async" }));
+    } else if (track.picture) {
       art.innerHTML = "";
       art.append(el("img", { src: URL.createObjectURL(track.picture), alt: "" }));
     } else if (opts.art) {

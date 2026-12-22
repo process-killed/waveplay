@@ -1337,3 +1337,27 @@ body:not(.has-track) #toasts { bottom: 26px; }
 
 /* toasts must not sit on top of an open panel */
 body:has(.fp-panel:not([hidden])) #toasts { bottom: 18px; }
+
+/* ================= mobile polish (1.11) ================= */
+@media (max-width: 760px) {
+  /* the mobile nav is fixed at the bottom — keep content clear of it */
+  .main-col { padding-bottom: calc(70px + 58px + 20px + env(safe-area-inset-bottom, 0px)); }
+  .studio-frame { height: calc(100dvh - 210px - 58px); min-height: 360px; }
+  .view { padding-bottom: 8px; }
+
+  /* hero: tighter so the actions are visible without scrolling */
+  .hero { padding: 18px 16px; border-radius: 18px; }
+  .hero h1 { font-size: 1.55rem; line-height: 1.2; }
+  .hero p { font-size: 0.9rem; }
+  .hero .dropzone { padding: 12px; }
+  .hero-badges { gap: 6px; }
+
+  /* cards and lists breathe a little more */
+  .card { border-radius: 14px; }
+  .track-row { padding: 9px 8px; }
+  .view-head { margin-bottom: 14px; }
+
+  /* full player: guarantee the bottom row is reachable */
+  .fullplayer { padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .fp-tabs { padding-bottom: 2px; }
+}

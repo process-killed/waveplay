@@ -1,9 +1,8 @@
 /* WavePlay service worker — app shell caching, honest offline behaviour.
  * Never caches remote audio, range requests, or non-GET traffic.
  */
-const VERSION = "waveplay-v1.10.0";
+const VERSION = "waveplay-v1.11.0";
 const PRECACHE = [
-  "./",
   "./.nojekyll",
   "./404.html",
   "./assets/audio/waveplay-sample.wav",
@@ -27,19 +26,21 @@ const PRECACHE = [
   "./assets/icons/icon-96.png",
   "./assets/icons/logo-1024.png",
   "./assets/icons/maskable-512.png",
-  "./audio-embed-generator/index.html",
-  "./audio-url-player/index.html",
-  "./docs/index.html",
-  "./embed-generator/index.html",
-  "./embed/index.html",
-  "./help/index.html",
+  "./assets/images/og-cover.png",
+  "./assets/vendor/hls.min.js",
+  "./audio-embed-generator/",
+  "./audio-url-player/",
+  "./docs/",
+  "./embed-generator/",
+  "./embed/",
+  "./help/",
   "./index.html",
-  "./install/index.html",
+  "./install/",
   "./manifest.webmanifest",
-  "./mp3-player/index.html",
-  "./online-audio-player/index.html",
-  "./play/index.html",
-  "./privacy/index.html",
+  "./mp3-player/",
+  "./online-audio-player/",
+  "./play/",
+  "./privacy/",
   "./src/app.js",
   "./src/audio/effects.js",
   "./src/audio/engine.js",
@@ -63,6 +64,7 @@ const PRECACHE = [
   "./src/pages/tools.js",
   "./src/player/player.js",
   "./src/pwa/pwa.js",
+  "./src/pwa/update.js",
   "./src/support/gate.js",
   "./src/tools/audio-io.js",
   "./src/ui/cover.js",
@@ -80,23 +82,9 @@ const PRECACHE = [
   "./src/ui/views.js",
   "./src/url/openurl.js",
   "./src/url/urlplay.js",
-  "./support/index.html",
-  "./terms/index.html",
-  "./tools/index.html",
-  "audio-embed-generator/",
-  "audio-url-player/",
-  "docs/",
-  "embed-generator/",
-  "embed/",
-  "help/",
-  "install/",
-  "mp3-player/",
-  "online-audio-player/",
-  "play/",
-  "privacy/",
-  "support/",
-  "terms/",
-  "tools/",
+  "./support/",
+  "./terms/",
+  "./tools/",
 ];
 
 const OFFLINE_FALLBACKS = ["index.html", "./"];
@@ -168,6 +156,7 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return; // never touch remote audio or third parties
   if (request.headers.has("range")) return;        // media seeking must reach the network
   if (url.pathname.endsWith("service-worker.js")) return;
+  if (url.pathname.endsWith("/version.json")) return; // the update banner must see the deployed version
 
   event.respondWith((async () => {
     const cache = await caches.open(VERSION);

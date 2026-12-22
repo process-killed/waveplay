@@ -13,6 +13,7 @@ import { initSettings as initSettingsView } from "./ui/settings-view.js";
 import { initOverlays } from "./ui/overlays.js";
 import { initRouter } from "./ui/router.js";
 import { initPwa, canInstall, showInstallHelp, pwaEvents } from "./pwa/pwa.js";
+import { initUpdateWatch } from "./pwa/update.js";
 import { initGate } from "./support/gate.js";
 import { toast, confirmDialog, promptDialog } from "./ui/feedback.js";
 import { playFromList } from "./ui/trackrow.js";
@@ -112,6 +113,7 @@ async function boot() {
   hydrateIcons();
   initSettings();
   initPwa();
+  initUpdateWatch();
 
   await library.init();
   initPlayerUI();

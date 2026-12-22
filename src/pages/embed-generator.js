@@ -10,15 +10,15 @@ const DEFAULTS = {
   progress: true, share: false, powered: true, autoplay: false, loop: false, dl: true,
   transparent: false, radius: 16, width: 100, height: 180, volume: 90, speed: "1", start: 0,
   skip: 0, sleep: 0, end: "", preview: 0, chapters: "", playlist: false, ab: false,
-  speedBtn: false, volumeSlider: false, marquee: false,
+  speedBtn: false, volumeSlider: false, marquee: false, muted: false, bg: "", cover: "",
 };
 
 let state = { ...DEFAULTS };
 
 const embedBase = () => new URL("embed/", ROOT).href;
 
-const TOGGLES = ["genArt", "genInfo", "genWave", "genProgress", "genShare", "genPowered", "genAutoplay", "genLoop", "genDl", "genTransparent", "genPlaylist", "genAB", "genSpeedBtn", "genVolumeSlider", "genMarquee"];
-const FIELDS = ["genLayout", "genTheme", "genAccent", "genAccent2", "genVolume", "genRadius", "genWidth", "genHeight", "genSpeed", "genStart", "genTitle", "genSkip", "genSleep", "genEnd", "genPreview", "genChapters"];
+const TOGGLES = ["genArt", "genInfo", "genWave", "genProgress", "genShare", "genPowered", "genAutoplay", "genLoop", "genDl", "genTransparent", "genPlaylist", "genAB", "genSpeedBtn", "genVolumeSlider", "genMarquee", "genMuted"];
+const FIELDS = ["genLayout", "genTheme", "genAccent", "genAccent2", "genVolume", "genRadius", "genWidth", "genHeight", "genSpeed", "genStart", "genTitle", "genSkip", "genSleep", "genEnd", "genPreview", "genChapters", "genBg", "genCover"];
 
 const isOn = (id) => $(`#${id}`)?.getAttribute("aria-checked") === "true";
 
@@ -53,6 +53,9 @@ function readForm() {
   state.speedBtn = isOn("genSpeedBtn");
   state.volumeSlider = isOn("genVolumeSlider");
   state.marquee = isOn("genMarquee");
+  state.muted = isOn("genMuted");
+  state.bg = $("#genBg").value;
+  state.cover = $("#genCover").value.trim();
   state.chapters = $("#genChapters").value
     .split(/\n/)
     .map((row) => row.trim())
@@ -99,6 +102,9 @@ function buildUrl() {
   if (state.speedBtn) params.set("speedBtn", "1");
   if (state.volumeSlider) params.set("volumeSlider", "1");
   if (state.marquee) params.set("marquee", "1");
+  if (state.muted) params.set("muted", "1");
+  if (state.bg && state.bg !== "#0b0d12") params.set("bg", state.bg);
+  if (state.cover) params.set("cover", state.cover);
   if (state.speed !== "1") params.set("speed", state.speed);
   if (state.start > 0) params.set("start", String(state.start));
   if (state.title) params.set("title", state.title);
@@ -199,6 +205,9 @@ function resetAll() {
   $("#genPreview").value = "0";
   $("#genChapters").value = "";
   $("#genAccent2").value = DEFAULTS.accent2;
+  $("#genBg").value = "#0b0d12";
+  $("#genCover").value = "";
+  setToggle("genMuted", false);
   state = { ...DEFAULTS };
   update();
   toast("Embed settings reset", { type: "ok", timeout: 1800 });

@@ -12,3 +12,6 @@ try {
 
 injectSprite();
 hydrateIcons();
+
+// content pages: same update banner as the app
+import("./../pwa/update.js").then((m) => m.initUpdateWatch()).catch(() => {});
