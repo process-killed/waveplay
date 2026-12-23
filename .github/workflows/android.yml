@@ -1,0 +1,109 @@
+name: Build WavePlay Android app
+
+on:
+  push:
+    branches: [main, master]
+    paths-ignore: ["**/*.md", "**/*.zip"]
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    name: APK + AAB
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Create the Android platform (first run only)
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+
+      - name: Apply the WavePlay native file picker
+        run: |
+          mkdir -p android/app/src/main/java/dev/waveplay/app
+          cp native/android/app/src/main/java/dev/waveplay/app/MainActivity.java \
+             android/app/src/main/java/dev/waveplay/app/MainActivity.java
+
+      - name: Sync the website into the app
+        run: npm run android:sync
+
+      - name: Set version + sign with a stable key
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          CODE=$(node -p "process.env.GITHUB_RUN_NUMBER || 1")
+          python3 - "$VER" "$CODE" <<'PY'
+          import re, sys
+          ver, code = sys.argv[1], sys.argv[2]
+          p = "android/app/build.gradle"
+          s = open(p).read()
+          s = re.sub(r"versionCode\s+\d+", f"versionCode {code}", s)
+          s = re.sub(r'versionName\s+"[^"]*"', f'versionName "{ver}"', s)
+          # sideload builds must be signed; use the debug keystore unless a real one is provided
+          if "signingConfig signingConfigs.debug" not in s:
+              s = s.replace("release {", "release {\n            signingConfig signingConfigs.debug", 1)
+          open(p, "w").write(s)
+          PY
+
+      - name: Build APK and AAB
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease bundleRelease --no-daemon --stacktrace
+
+      - name: Collect outputs
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk waveplay.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab waveplay.aab
+          ls -lh waveplay.apk waveplay.aab
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: waveplay-android
+          path: |
+            waveplay.apk
+            waveplay.aab
+          retention-days: 30
+
+      - name: Publish to a release (tags / manual release only)
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            waveplay.apk
+            waveplay.aab
+          generate_release_notes: true
+
+      # Keeps a permanent "latest" URL for the website's Download APK button:
+      # https://github.com/<owner>/<repo>/releases/latest/download/waveplay.apk
+      - name: Keep the latest APK reachable from the site
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: WavePlay latest build
+          body: |
+            Automatic build from commit ${{ github.sha }}.
+            The website links to this file as `releases/latest/download/waveplay.apk`.
+          files: |
+            waveplay.apk
+            waveplay.aab
