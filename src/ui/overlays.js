@@ -8,6 +8,7 @@ import { modal, toast } from "./feedback.js";
 import { showView } from "./router.js";
 import { speedDialog, openFullPlayer, closeFullPlayer, syncPlayerUI } from "./playerbar.js";
 import { openFpPanel } from "./fppanel.js";
+import { openInstallOptions } from "../pwa/install-options.js";
 import { playFromList } from "./trackrow.js";
 import { canInstall, promptInstall, showInstallHelp } from "../pwa/pwa.js";
 import { page } from "../core/paths.js";
@@ -33,7 +34,7 @@ function commands() {
     { label: "Add files to library", icon: "upload", run: () => $("#fileInput") && $("#fileInput").click() },
     { label: "Embed generator", icon: "code", run: () => { location.href = page("embed-generator/"); } },
     { label: "Audio tools", icon: "scissors", run: () => { location.href = page("tools/"); } },
-    { label: "Install app", icon: "install", run: () => (canInstall() ? promptInstall() : showInstallHelp()) },
+    { label: "Install app", icon: "install", run: () => openInstallOptions() },
     { label: "Keyboard shortcuts", icon: "keyboard", run: () => showShortcuts(), kbd: "?" },
     { label: "Help centre", icon: "info", run: () => { location.href = page("help/"); } },
   ];

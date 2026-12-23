@@ -1361,3 +1361,29 @@ body:has(.fp-panel:not([hidden])) #toasts { bottom: 18px; }
   .fullplayer { padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
   .fp-tabs { padding-bottom: 2px; }
 }
+
+/* install chooser cards */
+.install-card {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card-2);
+}
+.install-card .install-icon {
+  flex: 0 0 auto;
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+}
+.install-card .install-body { min-width: 0; }
+.install-card strong { display: block; font-size: 0.95rem; margin-bottom: 3px; }
+.install-card p { margin: 0; font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+.install-card .hint { font-size: 0.74rem; color: var(--muted-2); }
+@media (max-width: 560px) {
+  .install-card { padding: 12px; }
+  .install-card .install-icon { width: 34px; height: 34px; }
+}

@@ -12,7 +12,8 @@ import { initSoundLab } from "./ui/panel-sound.js";
 import { initSettings as initSettingsView } from "./ui/settings-view.js";
 import { initOverlays } from "./ui/overlays.js";
 import { initRouter } from "./ui/router.js";
-import { initPwa, canInstall, showInstallHelp, pwaEvents } from "./pwa/pwa.js";
+import { initPwa, canInstall, pwaEvents } from "./pwa/pwa.js";
+import { openInstallOptions } from "./pwa/install-options.js";
 import { initUpdateWatch } from "./pwa/update.js";
 import { initGate } from "./support/gate.js";
 import { toast, confirmDialog, promptDialog } from "./ui/feedback.js";
@@ -95,7 +96,7 @@ function initInstallBanner() {
     banner.hidden = true;
   });
   const how = banner.querySelector("[data-install-help]");
-  if (how) how.addEventListener("click", showInstallHelp);
+  if (how) how.addEventListener("click", openInstallOptions);
 }
 
 /* ------------------------------- boot ------------------------------- */

@@ -1,0 +1,20 @@
+{
+  "name": "waveplay",
+  "version": "1.12.0",
+  "private": true,
+  "type": "module",
+  "description": "WavePlay — free browser-native audio player, with an Android wrapper built by GitHub Actions.",
+  "scripts": {
+    "www": "node scripts/prepare-www.mjs",
+    "android:add": "npx cap add android",
+    "android:sync": "npm run www && npx cap sync android",
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleRelease",
+    "android:aab": "npm run android:sync && cd android && ./gradlew bundleRelease",
+    "serve": "python3 -m http.server 8080"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/cli": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  }
+}

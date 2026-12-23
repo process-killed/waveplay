@@ -125,8 +125,7 @@ export function initPwa() {
     const b = ev.target instanceof Element ? ev.target.closest("[data-install]") : null;
     if (!b) return;
     ev.preventDefault();
-    if (canInstall()) promptInstall();
-    else showInstallHelp();
+    import("./install-options.js").then((m) => m.openInstallOptions());
   });
 
   registerServiceWorker();

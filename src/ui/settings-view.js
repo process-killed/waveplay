@@ -5,6 +5,7 @@ import { library } from "../library/library.js";
 import { player } from "../player/player.js";
 import * as db from "../library/db.js";
 import { pwa, canInstall, promptInstall, showInstallHelp, applyUpdate, clearCaches, isStandalone, checkForUpdate } from "../pwa/pwa.js";
+import { openInstallOptions } from "../pwa/install-options.js";
 import { icon } from "./icons.js";
 import { toast, confirmDialog, modal } from "./feedback.js";
 import { fmtBytes, fmtTime } from "../core/format.js";
@@ -126,6 +127,15 @@ export async function renderSettings() {
     Math.abs((settings.rate || 1) - 1) > 0.001 ? `${settings.rate}× speed` : null,
   ].filter(Boolean);
 
+  host.append(section("Get the app",
+    row("Android APK", "A real app icon that remembers the files you pick — no repeat file chooser.", el("button", {
+      class: "btn btn-sm btn-primary", type: "button", onclick: () => openInstallOptions(),
+    }, "Download / Install")),
+    row("Install as PWA", isStandalone() ? "Already installed." : "Adds WavePlay to your home screen from this browser.", el("button", {
+      class: "btn btn-sm", type: "button", onclick: () => openInstallOptions(),
+    }, "Install options")),
+  ));
+
   host.append(section("Sound",
     row("Sound Lab", activeEffects.length ? `Active: ${activeEffects.join(" · ")}` : "No processing — audio plays exactly as recorded.", el("div", { class: "row", style: { gap: "8px" } },
       el("span", { class: `badge ${activeEffects.length ? "badge-accent" : ""}`, text: settings.soundPreset && settings.soundPreset !== "original" ? settings.soundPreset : "original" }),
@@ -220,7 +230,7 @@ export async function renderSettings() {
   host.append(section("App",
     row("Installation", installed ? "WavePlay is installed and opens in its own window." : "Install WavePlay for offline use and a cleaner window.", installed
       ? el("span", { class: "badge badge-ok", text: "Installed" })
-      : el("button", { class: "btn btn-sm btn-primary", type: "button", onclick: () => (canInstall() ? promptInstall() : showInstallHelp()) }, el("span", { html: icon("install", "ico-sm") }), "Install")),
+      : el("button", { class: "btn btn-sm btn-primary", type: "button", onclick: () => openInstallOptions() }, el("span", { html: icon("install", "ico-sm") }), "Install")),
     row("Updates", pwa.updateReady ? "A new version is ready to load." : "WavePlay checks for updates in the background.", el("div", { class: "row" },
       pwa.updateReady
         ? el("button", { class: "btn btn-sm btn-primary", type: "button", onclick: () => applyUpdate() }, "Update now")
